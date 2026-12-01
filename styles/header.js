@@ -114,10 +114,9 @@ class MyHeader extends HTMLElement {
     }
 
     // The field covers the bar and the results hang under it. Both are what the
-    // reader sees while searching; the index behind them covers every page, so
-    // the same control works on an article, a list page or the home page. On the
-    // list pages the query still filters the cards behind the panel, which is
-    // why the event is kept.
+    // reader sees while they search; the index behind them covers every page, so
+    // the same control works on an article, a list page or the home page. The
+    // panel is self-contained and never filters the list underneath it.
     setupSearch() {
         const placeholder = 'Search…';
         const header = this.querySelector('header');
@@ -148,14 +147,6 @@ class MyHeader extends HTMLElement {
 
         let results;
 
-        const emit = () => {
-            // A query with no letters or digits (just punctuation) has nothing
-            // for the list renderer to match, and it would read it as a literal
-            // and empty the page; treated as no query, the list stays as it was.
-            const term = /[\p{L}\p{N}]/u.test(field.value) ? field.value : '';
-            window.dispatchEvent(new CustomEvent('site:search', { detail: { term } }));
-        };
-
         // menu.js owns the panel and the scroll lock, and it has no close of its
         // own, so the three states it toggles are undone here before the field
         // covers the bar.
@@ -177,10 +168,7 @@ class MyHeader extends HTMLElement {
             if (results) results.hide();
             trigger.setAttribute('aria-expanded', 'false');
             document.body.style.overflow = '';
-            if (field.value) {
-                field.value = '';
-                emit();
-            }
+            if (field.value) field.value = '';
             // preventScroll keeps the reader where they were: focusing the icon
             // would otherwise jump the page back to the top.
             trigger.focus({ preventScroll: true });
@@ -206,7 +194,6 @@ class MyHeader extends HTMLElement {
         trigger.addEventListener('click', open);
 
         field.addEventListener('input', () => {
-            emit();
             results.update(field.value);
         });
         field.addEventListener('keydown', e => {

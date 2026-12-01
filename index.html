@@ -184,7 +184,7 @@
         heading.textContent = item.title || '';
         const abstract = document.createElement('p');
         if (window.appendRichText) {
-            window.appendRichText(abstract, item.description, '');
+            window.appendRichText(abstract, item.description);
         } else {
             abstract.textContent = item.description || '';
         }
