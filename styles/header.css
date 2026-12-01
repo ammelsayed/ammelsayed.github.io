@@ -529,12 +529,15 @@ header {
 
 /* open: bars draw together to the center first, then rotate opposite into
    the cross. 0.24s total, ease-in to the midpoint then ease-out, matching
-   the apple.com bread-line morph. */
+   the apple.com bread-line morph. The 4px converge distance is in local SVG
+   units: the lines sit 8 units apart (y 8 and 16) around center y 12, so each
+   moves 4 units. Do not convert this to rendered pixels, or the bars will
+   stop short of the center and the cross will look off. */
 .header-menu .menu-button.active button svg .bread-top {
-  transform: translateY(3.33px);
+  transform: translateY(4px);
 }
 .header-menu .menu-button.active button svg .bread-bottom {
-  transform: translateY(-3.33px);
+  transform: translateY(-4px);
 }
 .header-menu .menu-button.active button svg .bread-top line {
   transform: rotate(45deg);
