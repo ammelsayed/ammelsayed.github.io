@@ -20,21 +20,21 @@
     --primary-color: #FAF9F5;
     --secondary-color: #FAF9F5;
     --btn-text-color: #1a1a1a;
-    --accent-color: #9a6700; /* Dark amber, legible on the cream dark-mode header */
-    --background-color: #141413;
+    --accent-color: #9a6700; /* Dark amber, legible on the dark header */
+    --background-color: #252524;
     --text-color: #FAF9F5;
     --text-muted: #a8a49a;
     --white: #1f1f1e;
     --shadow-color: rgba(0, 0, 0, 0.4);
     --border-color: #2e2e2c;
-    --header-bg: #FAF9F5;
-    --header-text: #1a1a1a;
+    --header-bg: #191918;
+    --header-text: #FAF9F5;
     --card-bg: #1f1f1e;
     --inline-code-bg: #262626;
     --inline-code-color: #ff7b72;
     --card-muted: #262626;
-    --badge-color: #1a1a1a;
-    --badge-bg: #FAF9F5;
+    --badge-color: #FAF9F5;
+    --badge-bg: #2a2a29;
     --code-block-bg: #202020;
     --code-block-text: #f8f8f2;
 
@@ -92,12 +92,12 @@
     --background-color: #FAF9F5;
     --text-color: #1a1a1a;
     --text-muted: #595959;
-    --white: #ffffff;
+    --white: #FAF9F5;
     --shadow-color: rgba(0, 0, 0, 0.08);
     --border-color: #e8e3d6;
     --header-bg: #141413;
     --header-text: #FAF9F5;
-    --card-bg: #ffffff;
+    --card-bg: #FAF9F5;
     --inline-code-bg: #f0ede4;
     --inline-code-color: #cf222e;
     --card-muted: #f6f3ea;
