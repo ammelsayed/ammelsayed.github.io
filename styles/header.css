@@ -338,8 +338,8 @@ header {
 }
 
 [data-theme='dark'] .theme-toggle svg {
-  stroke: #ffcc00;
-  fill: #ffcc00;
+  stroke: var(--accent-color);
+  fill: var(--accent-color);
 }
 
 [data-theme='dark'] .theme-toggle .sun-icon {

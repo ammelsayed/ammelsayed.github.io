@@ -20,7 +20,7 @@
     --primary-color: #FAF9F5;
     --secondary-color: #FAF9F5;
     --btn-text-color: #1a1a1a;
-    --accent-color: #ffcc00; /* Gold/Yellow for highlights */
+    --accent-color: #9a6700; /* Dark amber, legible on the cream dark-mode header */
     --background-color: #141413;
     --text-color: #FAF9F5;
     --text-muted: #a8a49a;
@@ -88,6 +88,7 @@
     --primary-color: #141413;
     --secondary-color: #141413;
     --btn-text-color: #FAF9F5;
+    --accent-color: #ffcc00; /* Gold on the dark light-mode header */
     --background-color: #FAF9F5;
     --text-color: #1a1a1a;
     --text-muted: #595959;
