@@ -426,6 +426,10 @@ class CardRenderer {
             });
 
             this.displayItems(this.allData);
+            // Only stamp the title count after the list rendered successfully,
+            // so a render failure that falls back to the error message does
+            // not leave a count for items that were never shown.
+            this.updateTitleCount(this.allData.length);
         } catch (error) {
             console.error(`Error loading data from ${this.dataUrl}:`, error);
             const listEl = document.getElementById(this.listElementId);
@@ -492,7 +496,16 @@ class CardRenderer {
 
             const heading = document.createElement('h2');
             heading.className = 'year-heading';
-            heading.textContent = group.year == null ? 'Undated' : group.year;
+
+            const yearLabel = document.createElement('span');
+            yearLabel.className = 'year-label';
+            yearLabel.textContent = group.year == null ? 'Undated' : group.year;
+
+            const yearCount = document.createElement('span');
+            yearCount.className = 'year-count';
+            yearCount.textContent = `(${group.items.length})`;
+
+            heading.append(yearLabel, yearCount);
 
             const entries = document.createElement('div');
             entries.className = 'year-entries';
@@ -503,6 +516,22 @@ class CardRenderer {
             section.append(heading, entries);
             listEl.appendChild(section);
         });
+    }
+
+    // Append the total number of listed items to the page title, e.g.
+    // "Published Works (5)". The count is a lighter-weight span beside the
+    // title, matching the year-count styling in the timeline groups. A
+    // previous count is removed first so a re-render never duplicates it.
+    updateTitleCount(total) {
+        const heading = document.querySelector('.page-top h1');
+        if (!heading) return;
+        const existing = heading.querySelector('.title-count');
+        if (existing) existing.remove();
+
+        const count = document.createElement('span');
+        count.className = 'title-count';
+        count.textContent = `(${total})`;
+        heading.appendChild(count);
     }
 
     // Kept for custom renderers that pass the highlighter through; with no term
