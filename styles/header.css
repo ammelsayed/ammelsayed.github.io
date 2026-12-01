@@ -506,53 +506,54 @@ header {
   stroke-linejoin: round;
 }
 
-.header-menu .menu-button button svg line {
+/* each bread group converges to the center; the line inside rotates */
+.header-menu .menu-button button svg .bread {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 200ms ease;
+  transition: transform 120ms cubic-bezier(0.42, 0, 1, 1);
   will-change: transform;
 }
 
-/* open: bars draw together to the center, then rotate opposite into the cross.
-   0.24s total, ease-in to the midpoint then ease-out, matching the apple.com
-   bread-line morph. */
-.header-menu .menu-button.active button svg line:nth-child(1) {
-  animation: menu-line-one 240ms forwards;
-}
-.header-menu .menu-button.active button svg line:nth-child(2) {
-  animation: menu-line-two 240ms forwards;
+.header-menu .menu-button button svg .bread line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms cubic-bezier(0, 0, 0.58, 1);
 }
 
-@keyframes menu-line-one {
-  0% { transform: translateY(0) rotate(0deg); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-  50% { transform: translateY(4px) rotate(0deg); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
-  100% { transform: translateY(4px) rotate(45deg); }
+/* open: bars draw together to the center first, then rotate opposite into
+   the cross. 0.24s total, ease-in to the midpoint then ease-out, matching
+   the apple.com bread-line morph. */
+.header-menu .menu-button.active button svg .bread-top {
+  transform: translateY(3.33px);
+}
+.header-menu .menu-button.active button svg .bread-bottom {
+  transform: translateY(-3.33px);
+}
+.header-menu .menu-button.active button svg .bread-top line {
+  transform: rotate(45deg);
+  transition-delay: 120ms;
+}
+.header-menu .menu-button.active button svg .bread-bottom line {
+  transform: rotate(-45deg);
+  transition-delay: 120ms;
 }
 
-@keyframes menu-line-two {
-  0% { transform: translateY(0) rotate(0deg); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-  50% { transform: translateY(-4px) rotate(0deg); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
-  100% { transform: translateY(-4px) rotate(-45deg); }
+/* close: cross rotates back to the center horizontal first, then the bars
+   separate, reversing the open sequence. Transitions interpolate from the
+   current transform, so toggling mid-animation does not snap to the cross. */
+.header-menu .menu-button.closing button svg .bread-top {
+  transform: translateY(0);
+  transition-delay: 120ms;
 }
-
-/* close: cross eases back to the center horizontal, then the bars separate */
-.header-menu .menu-button.closing button svg line:nth-child(1) {
-  animation: menu-line-one-close 240ms forwards;
+.header-menu .menu-button.closing button svg .bread-bottom {
+  transform: translateY(0);
+  transition-delay: 120ms;
 }
-.header-menu .menu-button.closing button svg line:nth-child(2) {
-  animation: menu-line-two-close 240ms forwards;
+.header-menu .menu-button.closing button svg .bread-top line {
+  transform: rotate(0deg);
 }
-
-@keyframes menu-line-one-close {
-  0% { transform: translateY(4px) rotate(45deg); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-  50% { transform: translateY(4px) rotate(0deg); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
-
-@keyframes menu-line-two-close {
-  0% { transform: translateY(-4px) rotate(-45deg); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-  50% { transform: translateY(-4px) rotate(0deg); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
-  100% { transform: translateY(0) rotate(0deg); }
+.header-menu .menu-button.closing button svg .bread-bottom line {
+  transform: rotate(0deg);
 }
 
 /* Full-screen panel (starts hidden above the viewport and slides down) */
@@ -707,5 +708,13 @@ header {
     height: calc(100vh - 60px);
     height: calc(100dvh - 60px);
     padding-top: 24px;
+  }
+}
+
+/* Honor reduced-motion preferences: skip the bread morph transitions */
+@media (prefers-reduced-motion: reduce) {
+  .header-menu .menu-button button svg .bread,
+  .header-menu .menu-button button svg .bread line {
+    transition: none;
   }
 }

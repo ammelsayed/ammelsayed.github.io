@@ -77,8 +77,8 @@ class MyHeader extends HTMLElement {
                     <div class="menu-button">
                         <button type="button" aria-label="Menu" aria-expanded="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <line x1="3" y1="8" x2="21" y2="8"></line>
-                                <line x1="3" y1="16" x2="21" y2="16"></line>
+                                <g class="bread bread-top"><line x1="3" y1="8" x2="21" y2="8"></line></g>
+                                <g class="bread bread-bottom"><line x1="3" y1="16" x2="21" y2="16"></line></g>
                             </svg>
                         </button>
 
@@ -251,10 +251,15 @@ class MyHeader extends HTMLElement {
 
         let results;
 
-        // menu.js owns the panel and the scroll lock, and it has no close of its
-        // own, so the three states it toggles are undone here before the field
-        // covers the bar.
+        // menu.js owns the panel, the morph and the scroll lock. Delegate to
+        // its close routine so the reverse animation and aria state stay in
+        // sync; fall back to direct cleanup if that hook is unavailable.
         const closeMenu = () => {
+            const menuRoot = this.querySelector('.header-menu');
+            if (menuRoot && typeof menuRoot.closeMenu === 'function') {
+                menuRoot.closeMenu();
+                return;
+            }
             const wrap = this.querySelector('.menu-button');
             const panel = this.querySelector('.menu-navigations');
             if (wrap) wrap.classList.remove('active');

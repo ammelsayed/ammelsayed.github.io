@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function() {
   var btn = menuWrap.querySelector('button');                 // the actual button
   var menu = menuWrap.querySelector('.menu-navigations');       // the full-screen panel
 
-  // Match the bread-line reverse animation duration in header.css
+  // Match the bread-line transition duration in header.css
   var CLOSE_ANIMATION = 240;
   var closeTimer = null;
 
@@ -30,6 +30,8 @@ document.addEventListener("DOMContentLoaded", function() {
     menuWrap.classList.remove('closing');
     btn.classList.remove('closing');
     closeTimer = null;
+    // release the scroll lock only once the panel has fully closed
+    document.body.style.overflow = '';
   }
 
   // Play the reverse morph first, then clear the open state once it finishes.
@@ -38,12 +40,17 @@ document.addEventListener("DOMContentLoaded", function() {
     menuWrap.classList.add('closing');
     btn.classList.add('closing');
     btn.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
     closeTimer = window.setTimeout(finishClose, CLOSE_ANIMATION);
   }
 
+  // Exposed for the header search handler, which closes the menu before
+  // opening the search layer so the reverse morph and aria state stay in sync.
+  headerMenu.closeMenu = closeMenu;
+
   // Toggle menu open/close on click (morph button + show panel)
   btn.addEventListener('click', function () {
+    // a tap during the close animation cancels the pending close and reopens
+    if (closeTimer) { openMenu(); return; }
     if (menuWrap.classList.contains('active')) {
       closeMenu();
     } else {
