@@ -118,7 +118,7 @@ body {
     --waline-info-bg-color: var(--card-muted);
     --waline-info-color: var(--text-muted);
     --waline-white: var(--btn-text-color);
-    --waline-code-bg-color: var(--code-block-bg);
+    --waline-code-bg-color: var(--inline-code-bg);
 
     /* The comments are reading text and follow the article's family. Waline
        styles the editor and its buttons itself, so the family is handed to the
