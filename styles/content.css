@@ -42,6 +42,68 @@ body main {
     align-items: center;
 }
 
+/* Year-grouped timeline: cards are bucketed by year, with a gray year label
+   anchored to the left rail and a knob where the label meets the line. The
+   rail sits on the list's left edge, which lines up with the page title;
+   the cards are indented to its right. Years with no card are never rendered. */
+#content-list:has(.year-group) {
+    align-items: stretch;
+}
+
+.year-group {
+    position: relative;
+    margin: 10px 0;
+}
+
+/* Rail: centered on the knob's center and drawn behind it, so the line
+   appears to emerge from the knob rather than sit beside it. */
+.year-group::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 24px;
+    bottom: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--border-color);
+}
+
+/* Knob: its left edge lines up with the page title's left edge; the rail
+   passes through its center. Filled fill with no contrasting ring so the
+   connection stays continuous. */
+.year-group::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transform: translateY(-50%);
+}
+
+.year-group--undated::before,
+.year-group--undated::after {
+    display: none;
+}
+
+.year-heading {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 12px 0 10px;
+    padding-left: 18px;
+}
+
+.year-entries {
+    display: flex;
+    flex-direction: column;
+    padding-left: 28px;
+}
+
 .publication {
     width: 100%;
     min-width: 0;
@@ -240,6 +302,16 @@ body main {
     }
     #doi-link {
         font-size: 13px;
+    }
+    /* Phones drop the timeline treatment entirely: no rail, no knob, no
+       year label, no indent — the cards return to the original flat stack. */
+    .year-group::before,
+    .year-group::after,
+    .year-heading {
+        display: none;
+    }
+    .year-entries {
+        padding-left: 0;
     }
 }
 
