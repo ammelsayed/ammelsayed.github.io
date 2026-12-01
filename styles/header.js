@@ -89,8 +89,16 @@ class MyHeader extends HTMLElement {
         </header>`;
 
         this.highlightActiveLink();
-        this.setupThemeToggle();
-        this.setupSearch();
+        try {
+            this.setupThemeToggle();
+        } catch (e) {
+            console.error('Theme toggle setup failed', e);
+        }
+        try {
+            this.setupSearch();
+        } catch (e) {
+            console.error('Header search setup failed', e);
+        }
         
         // Add logout function to window so it can be called from the link
         if (!window.logoutFromHeader) {
@@ -103,39 +111,78 @@ class MyHeader extends HTMLElement {
 
     setupThemeToggle() {
         const toggleBtn = this.querySelector('#theme-toggle');
+        if (!toggleBtn) return;
         const sunIcon = toggleBtn.querySelector('.sun-icon');
         const moonIcon = toggleBtn.querySelector('.moon-icon');
         const systemIcon = toggleBtn.querySelector('.system-icon');
 
-        const theme = window.__theme;
+        const theme = window.__theme || this._themeFallback();
         const cycle = { light: 'dark', dark: 'system', system: 'light' };
         const labels = { light: 'Light', dark: 'Dark', system: 'System' };
 
-        const persist = (pref) => {
-            try {
-                window.localStorage.setItem(theme.STORAGE_KEY, pref);
-            } catch (e) { /* private-mode storage: keep the in-memory choice */ }
-            theme.apply(pref);
+        const refreshIcons = (pref) =>
             this.updateIcons(pref, sunIcon, moonIcon, systemIcon, toggleBtn, labels);
+
+        const persist = (pref) => {
+            theme.persist(pref);
+            theme.apply(pref);
+            refreshIcons(pref);
         };
 
         let pref = theme.getPreference();
         theme.apply(pref);
-        this.updateIcons(pref, sunIcon, moonIcon, systemIcon, toggleBtn, labels);
+        refreshIcons(pref);
 
         toggleBtn.addEventListener('click', () => {
             pref = cycle[pref] || 'system';
             persist(pref);
         });
 
-        // Follow the OS color-scheme only while the reader hasn't pinned a
-        // light/dark theme. A pinned choice ignores OS changes.
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onSchemeChange = () => {
-            if (theme.getPreference() === 'system') theme.apply('system');
+        // Adopt a preference changed in another tab, or an OS follow while in
+        // system mode. The bootstrap owns the listeners and calls back here so
+        // the captured preference and icons never go stale.
+        theme.onPreferenceSync(() => {
+            pref = theme.getPreference();
+            theme.apply(pref);
+            refreshIcons(pref);
+        });
+    }
+
+    // Minimal standalone theme implementation used only if the early bootstrap
+    // failed to load, so the header never throws and the search still works.
+    _themeFallback() {
+        const VALID = ['light', 'dark', 'system'];
+        const getPreference = () => {
+            try {
+                const stored = window.localStorage.getItem('theme');
+                return VALID.indexOf(stored) !== -1 ? stored : 'system';
+            } catch (e) {
+                return 'system';
+            }
         };
-        if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
-        else if (mq.addListener) mq.addListener(onSchemeChange);
+        const prefersDark = () => {
+            if (!window.matchMedia) return false;
+            try {
+                return window.matchMedia('(prefers-color-scheme: dark)').matches;
+            } catch (e) {
+                return false;
+            }
+        };
+        const resolve = (p) => (p === 'light' || p === 'dark') ? p : (prefersDark() ? 'dark' : 'light');
+        const apply = (p) => document.documentElement.setAttribute('data-theme', resolve(p));
+        return {
+            STORAGE_KEY: 'theme',
+            getPreference,
+            resolveTheme: resolve,
+            apply,
+            persist(pref) {
+                try { window.localStorage.setItem('theme', pref); } catch (e) { /* ignore */ }
+                apply(pref);
+            },
+            applyCurrent() {},
+            systemPrefersDark: prefersDark,
+            onPreferenceSync() {}
+        };
     }
 
     // The field covers the bar and the results hang under it. Both are what the
