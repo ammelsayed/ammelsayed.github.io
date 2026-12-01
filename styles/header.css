@@ -337,6 +337,15 @@ header {
   stroke-linejoin: round;
 }
 
+[data-theme='dark'] .theme-toggle svg {
+  stroke: var(--accent-color);
+  fill: var(--accent-color);
+}
+
+[data-theme='dark'] .theme-toggle .sun-icon {
+  fill: none; /* Keep sun as outline with rays */
+}
+
 .inner-header {
   width: 100%;
   max-width: var(--container-max-width);
