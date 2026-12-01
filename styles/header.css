@@ -349,6 +349,13 @@ header {
   color: var(--header-text);
 }
 
+/* Keep the logo and header icon row above the dropdown panel at all times. */
+.logo-container,
+.navigations {
+  position: relative;
+  z-index: 2002;
+}
+
 /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
 /*%%%%%%%%%% LOGO %%%%%%%%%%%%%%%%%%*/
 /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
@@ -556,7 +563,9 @@ header {
   transform: rotate(0deg);
 }
 
-/* Full-screen panel (starts hidden above the viewport and slides down) */
+/* Panel anchored under the bar: it fades and slips a short distance down from
+   just below the header instead of sliding down from above it, so the logo and
+   header icons are never passed over or covered. */
 .header-menu .menu-button .menu-navigations,
 .header-menu .menu-navigations {
   position: fixed;
@@ -567,10 +576,10 @@ header {
   height: calc(100vh - 80px);
   height: calc(100dvh - 80px); /* mobile browsers: use the space actually visible */
   background: var(--header-bg);
-  transform: translateY(-100%);
+  transform: translateY(-8px);
   opacity: 0;
   pointer-events: none;
-  transition: transform 700ms cubic-bezier(.22,.9,.3,1), opacity 420ms ease;
+  transition: transform 320ms cubic-bezier(.22,.9,.3,1), opacity 280ms ease;
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;   /* use correct flex value */
