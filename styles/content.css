@@ -92,10 +92,25 @@ body main {
 .year-heading {
     font-family: var(--font-heading);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--text-muted);
     margin: 12px 0 10px;
     padding-left: 18px;
+}
+
+.year-heading .year-label {
+    font-weight: 700;
+}
+
+.year-heading .year-count {
+    font-weight: 400;
+    margin-left: 6px;
+}
+
+.page-top h1 .title-count {
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 8px;
 }
 
 .year-entries {
