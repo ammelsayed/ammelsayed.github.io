@@ -32,18 +32,6 @@ body main {
     font-family: var(--font-heading);
 }
 
-.page-content {
-    width: 100%;
-    max-width: var(--container-max-width);
-    min-width: 0;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
 #content-list {
     width: 100%;
     max-width: var(--container-max-width);
@@ -194,23 +182,6 @@ body main {
     font-family: var(--font-default);
     font-size: 14px;
     word-break: break-all;
-}
-
-/* The result count is UI chrome ("Showing 3 out of 7 posts"), so it stays in the
-   default family while the list around it is set in the body family. The text
-   lives in an <i> that exists as a hook, not as emphasis. */
-#content-count,
-#content-count i {
-    font-family: var(--font-default);
-    font-style: normal;
-}
-
-/* Search Bar (removed: the field now lives in the header) */
-
-.highlight {
-    background-color: #fff9c4;
-    font-weight: bold;
-    padding: 0 2px;
 }
 
 /* Responsive */

@@ -1,7 +1,6 @@
 /**
  * Unified Content Loader
- * Automatically initializes CardRenderer for Blog, Projects, Events, and Publications.
- * Standardizes element IDs across all pages.
+ * Renders CardRenderer cards for Blog, Projects, Events, and Publications.
  */
 document.addEventListener('DOMContentLoaded', () => {
     const path = window.location.pathname.toLowerCase();
@@ -10,34 +9,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (path.includes('/blog')) {
         config = {
             dataLoader: () => loadBlogPosts(),
-            listElementId: 'content-list',
-            countElementId: 'content-count',
-            searchInputSelector: '.search-input',
-            itemTypeLabel: 'post'
+            listElementId: 'content-list'
         };
     } else if (path.includes('/projects')) {
         config = {
             dataUrl: '/data/projects.json',
-            listElementId: 'content-list',
-            countElementId: 'content-count',
-            searchInputSelector: '.search-input',
-            itemTypeLabel: 'project'
+            listElementId: 'content-list'
         };
     } else if (path.includes('/events')) {
         config = {
             dataUrl: '/data/events.json',
-            listElementId: 'content-list',
-            countElementId: 'content-count',
-            searchInputSelector: '.search-input',
-            itemTypeLabel: 'event'
+            listElementId: 'content-list'
         };
     } else if (path.includes('/publications')) {
         config = {
             dataUrl: '/data/publications.json',
-            listElementId: 'content-list',
-            countElementId: 'content-count',
-            searchInputSelector: '.search-input',
-            itemTypeLabel: 'published work'
+            listElementId: 'content-list'
         };
     }
 

@@ -1,5 +1,5 @@
 /**
- * Shared utility for rendering list of cards with search and highlighting functionality.
+ * Shared utility for rendering cards for Blog, Projects, Events, and Publications.
  * Supports a unified content schema for easy scaling across different sections.
  */
 async function ensureYamlParser() {
@@ -110,59 +110,23 @@ function metaIconFor(icon) {
 // One row of "icon + text" pairs. Metadata never prints an emoji: an entry whose
 // emoji has no shape here keeps its text and loses the mark, so a row can't fall
 // back to a coloured glyph in the middle of an outline set.
-function appendMetaItems(target, meta, term) {
+function appendMetaItems(target, meta) {
     if (!meta || !Array.isArray(meta)) return;
     meta.forEach(entry => {
         const span = document.createElement('span');
         span.className = 'meta-item';
         const icon = metaIconFor(entry.icon);
         if (icon) span.appendChild(icon);
-        appendHighlighted(span, entry.text, term);
+        span.appendChild(document.createTextNode(entry.text == null ? '' : String(entry.text)));
         target.appendChild(span);
     });
 }
 
 window.metaIconFor = metaIconFor;
 
-// Text whose matches are wrapped in <span class="highlight">. It is built as
-// nodes rather than as a string, so neither the search term nor the content is
-// ever parsed as markup.
-function appendHighlighted(target, text, term) {
-    const value = text == null ? '' : String(text);
-    const needle = term ? String(term) : '';
-
-    if (!needle) {
-        target.appendChild(document.createTextNode(value));
-        return;
-    }
-
-    // Matched with a case-insensitive regex instead of indexOf() on a lowercased
-    // copy: a few characters change length when lowercased (U+0130 for one), and
-    // offsets taken from the copy no longer line up with the original text.
-    const pattern = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const matcher = new RegExp(pattern, 'gi');
-    let lastIndex = 0;
-    let match;
-
-    while ((match = matcher.exec(value)) !== null) {
-        if (match.index > lastIndex) {
-            target.appendChild(document.createTextNode(value.slice(lastIndex, match.index)));
-        }
-        const mark = document.createElement('span');
-        mark.className = 'highlight';
-        mark.textContent = match[0];
-        target.appendChild(mark);
-        lastIndex = match.index + match[0].length;
-        if (match[0].length === 0) matcher.lastIndex += 1;
-    }
-
-    if (lastIndex < value.length) target.appendChild(document.createTextNode(value.slice(lastIndex)));
-}
-
 // Descriptions in data/*.yaml are authored HTML (press links, bold labels).
 // They are parsed and copied through a small allow-list instead of being handed
-// to innerHTML, and text is highlighted after parsing so a search term can never
-// land inside a tag or an attribute.
+// to innerHTML, so authored text can never land inside a tag or an attribute.
 const RICH_TEXT_TAGS = new Set(['A', 'B', 'STRONG', 'EM', 'I', 'BR', 'SPAN', 'CODE', 'U', 'SMALL', 'SUP', 'SUB']);
 // Only absolute http(s), mailto, in-page anchors and root-relative paths. A
 // protocol-relative "//host" is rejected: it would take the visitor to another
@@ -229,10 +193,10 @@ function forgetCardImages(root) {
     root.querySelectorAll('img').forEach(image => cardImageObserver.unobserve(image));
 }
 
-function copySanitizedChildren(source, target, term) {
+function copySanitizedChildren(source, target) {
     source.childNodes.forEach(child => {
         if (child.nodeType === Node.TEXT_NODE) {
-            appendHighlighted(target, child.nodeValue, term);
+            target.appendChild(document.createTextNode(child.nodeValue || ''));
             return;
         }
         if (child.nodeType !== Node.ELEMENT_NODE) return;
@@ -242,7 +206,7 @@ function copySanitizedChildren(source, target, term) {
             // Unknown wrapper: keep its text, drop the element itself.
             const isBlock = BLOCK_TAGS.has(tag);
             if (isBlock) separateWords(target);
-            copySanitizedChildren(child, target, term);
+            copySanitizedChildren(child, target);
             if (isBlock) separateWords(target);
             return;
         }
@@ -251,7 +215,7 @@ function copySanitizedChildren(source, target, term) {
             const href = safeHref(child.getAttribute('href'), '');
             if (!href) {
                 // Unusable link: keep the label, drop the anchor.
-                copySanitizedChildren(child, target, term);
+                copySanitizedChildren(child, target);
                 return;
             }
             const link = document.createElement('a');
@@ -266,13 +230,13 @@ function copySanitizedChildren(source, target, term) {
             if (!relTokens.includes('noopener')) relTokens.push('noopener');
             if (!relTokens.includes('noreferrer')) relTokens.push('noreferrer');
             link.setAttribute('rel', relTokens.join(' '));
-            copySanitizedChildren(child, link, term);
+            copySanitizedChildren(child, link);
             target.appendChild(link);
             return;
         }
 
         const el = document.createElement(tag.toLowerCase());
-        copySanitizedChildren(child, el, term);
+        copySanitizedChildren(child, el);
         target.appendChild(el);
     });
 }
@@ -282,11 +246,11 @@ function copySanitizedChildren(source, target, term) {
 // node then carries exactly what the author wrote.
 const HTML_SPECIAL = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
 
-function appendRichText(target, html, term) {
+function appendRichText(target, html) {
     if (html == null || html === '') return;
     const safe = String(html).replace(MATH_SOURCE, run => run.replace(/[&<>]/g, ch => HTML_SPECIAL[ch]));
     const parsed = new DOMParser().parseFromString(safe, 'text/html');
-    copySanitizedChildren(parsed.body, target, term);
+    copySanitizedChildren(parsed.body, target);
 }
 
 // A title or an abstract in the data may be authored in TeX, the way a post is:
@@ -386,11 +350,7 @@ class CardRenderer {
         this.dataUrl = options.dataUrl;
         this.dataLoader = options.dataLoader || (() => loadStructuredData(this.dataUrl));
         this.listElementId = options.listElementId;
-        this.countElementId = options.countElementId;
-        this.searchInputSelector = options.searchInputSelector;
-        this.itemTypeLabel = options.itemTypeLabel || 'item';
-        this.searchFields = options.searchFields || ['title', 'description', 'badge'];
-        
+
         // Custom rendering function (optional, fallback to default)
         this.renderCardFn = options.renderCardFn || this.defaultRenderCard.bind(this);
         
@@ -410,7 +370,6 @@ class CardRenderer {
             });
 
             this.displayItems(this.allData);
-            this.setupSearch();
         } catch (error) {
             console.error(`Error loading data from ${this.dataUrl}:`, error);
             const listEl = document.getElementById(this.listElementId);
@@ -423,33 +382,17 @@ class CardRenderer {
         }
     }
 
-    updateCounts(current, total) {
-        const countEl = document.getElementById(this.countElementId);
-        if (countEl) {
-            const summary = document.createElement('i');
-            summary.appendChild(document.createTextNode('Showing '));
-            const currentB = document.createElement('b');
-            currentB.textContent = current;
-            summary.appendChild(currentB);
-            summary.appendChild(document.createTextNode(' out of '));
-            const totalB = document.createElement('b');
-            totalB.textContent = total;
-            summary.appendChild(totalB);
-            summary.appendChild(document.createTextNode(` ${this.itemTypeLabel}(s).`));
-            countEl.replaceChildren(summary);
-        }
-    }
-
-    displayItems(data, searchTerm = '') {
+    displayItems(data) {
         const listEl = document.getElementById(this.listElementId);
         if (!listEl) return;
 
         forgetCardImages(listEl);
         listEl.replaceChildren();
-        this.updateCounts(data.length, this.allData.length);
 
         data.forEach(item => {
-            const card = this.renderCardFn(item, searchTerm, this.highlightText.bind(this));
+            // Keep the callback signature (item, term, highlighter) that custom
+            // renderers were built against; the built-in list passes no term.
+            const card = this.renderCardFn(item, '', this.highlightText.bind(this));
             listEl.appendChild(card);
         });
 
@@ -458,69 +401,8 @@ class CardRenderer {
         typesetMath(listEl);
     }
 
-    setupSearch() {
-        let debounceTimeout;
-        const schedule = value => {
-            clearTimeout(debounceTimeout);
-            // An empty term means the field was dismissed: the list goes back
-            // at once rather than after the typing delay.
-            if (!value) {
-                this.runSearch('');
-                return;
-            }
-            debounceTimeout = setTimeout(() => this.runSearch(value), 300);
-        };
-
-        // Search lives in the header now; it announces the term as an event so
-        // the filtering here stays independent of where the field is drawn.
-        window.addEventListener('site:search', event => {
-            schedule(event.detail ? event.detail.term : '');
-        });
-
-        const searchInput = document.querySelector(this.searchInputSelector);
-        if (searchInput) {
-            searchInput.addEventListener('input', () => schedule(searchInput.value));
-        }
-
-        // The data request runs before this listener exists, and a term typed
-        // while it was in flight is not in any event this code can hear.
-        const headerField = document.querySelector('.header-search-field');
-        // The header treats a query with no letters or digits as no query, and
-        // the catch-up has to read it the same way or punctuation would empty
-        // the page.
-        if (headerField && /[\p{L}\p{N}]/u.test(headerField.value)) schedule(headerField.value);
-    }
-
-    runSearch(term) {
-        term = String(term || '').trim();
-        if (!term) {
-            this.displayItems(this.allData);
-            return;
-        }
-
-        const filtered = this.allData
-            .map(item => {
-                let matchCount = 0;
-                const matcher = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-                this.searchFields.forEach(field => {
-                    if (matcher.test(String(item[field] || ''))) matchCount++;
-
-                    // Also search in meta fields if they exist
-                    if (item.meta && Array.isArray(item.meta)) {
-                        item.meta.forEach(m => {
-                            if (matcher.test(String(m.text || ''))) matchCount++;
-                        });
-                    }
-                });
-                return { item, matchCount };
-            })
-            .filter(x => x.matchCount > 0)
-            .sort((a, b) => b.matchCount - a.matchCount)
-            .map(x => x.item);
-
-        this.displayItems(filtered, term);
-    }
-
+    // Kept for custom renderers that pass the highlighter through; with no term
+    // it returns the text unchanged.
     highlightText(text, term) {
         if (!term || !text) return text;
         const regex = new RegExp(`(${term.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
@@ -530,7 +412,7 @@ class CardRenderer {
     /**
      * Default rendering logic for the Unified Content Schema.
      */
-    defaultRenderCard(item, term) {
+    defaultRenderCard(item) {
         const card = document.createElement('div');
         card.className = 'publication'; // Using existing class for styling consistency
         if (item.link) card.style.cursor = 'pointer';
@@ -544,14 +426,14 @@ class CardRenderer {
             badgeP.className = 'badge-container';
             const badgeEm = document.createElement('em');
             const badgeB = document.createElement('b');
-            appendHighlighted(badgeB, item.badge, term);
+            badgeB.textContent = item.badge == null ? '' : String(item.badge);
             badgeEm.appendChild(badgeB);
             badgeP.appendChild(badgeEm);
             content.appendChild(badgeP);
         }
 
         const titleEl = document.createElement('h2');
-        appendHighlighted(titleEl, item.title, term);
+        titleEl.textContent = item.title == null ? '' : String(item.title);
         content.appendChild(titleEl);
 
         // Author info (for blogs)
@@ -575,18 +457,18 @@ class CardRenderer {
             nameLink.href = safeHref(item.author.link, '#');
             nameLink.target = '_blank';
             nameLink.rel = 'noopener';
-            appendHighlighted(nameLink, item.author.name, term);
+            nameLink.textContent = item.author.name == null ? '' : String(item.author.name);
             nameEm.appendChild(nameLink);
             authorBox.appendChild(nameEm);
 
             // The date belongs to the byline, not to a line of its own: the card
             // header reads better as one row than as three stacked ones.
-            appendMetaItems(authorBox, item.meta, term);
+            appendMetaItems(authorBox, item.meta);
             content.appendChild(authorBox);
         } else if (item.meta && Array.isArray(item.meta) && item.meta.length > 0) {
             const metaRow = document.createElement('div');
             metaRow.className = 'card-meta';
-            appendMetaItems(metaRow, item.meta, term);
+            appendMetaItems(metaRow, item.meta);
             content.appendChild(metaRow);
         }
 
@@ -598,7 +480,7 @@ class CardRenderer {
 
         const abstractP = document.createElement('p');
         abstractP.className = 'abstract';
-        appendRichText(abstractP, item.description, term);
+        appendRichText(abstractP, item.description);
         content.appendChild(abstractP);
 
         if (item.link && item.link.includes('doi.org')) {
@@ -612,7 +494,7 @@ class CardRenderer {
             doiLink.href = safeHref(item.link, '#');
             doiLink.target = '_blank';
             doiLink.rel = 'noopener noreferrer';
-            appendHighlighted(doiLink, item.link, term);
+            doiLink.textContent = item.link == null ? '' : String(item.link);
             doiP.appendChild(doiLink);
             content.appendChild(doiP);
         }
