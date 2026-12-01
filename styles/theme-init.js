@@ -90,10 +90,11 @@
   }
 
   // Another tab changed the shared preference: drop any in-memory override
-  // and adopt the stored choice. Listeners (the header toggle) refresh their
-  // own icons through onPreferenceSync.
+  // and adopt the stored choice. A null key means localStorage was cleared.
+  // Listeners (the header toggle) refresh their own icons through
+  // onPreferenceSync.
   window.addEventListener('storage', function (e) {
-    if (e.key !== STORAGE_KEY) return;
+    if (e.key !== null && e.key !== STORAGE_KEY) return;
     memoryPref = null;
     applyCurrent();
     schemeChangeHandlers.forEach(function (fn) { fn(); });
