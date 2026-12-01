@@ -75,9 +75,11 @@ class MyHeader extends HTMLElement {
                 <!--Menu goes here -->
                 <div class="header-menu">
                     <div class="menu-button">
-                        <button>
-                            <span class="line"></span>
-                            <span class="line"></span>
+                        <button type="button" aria-label="Menu" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <line x1="3" y1="8" x2="21" y2="8"></line>
+                                <line x1="3" y1="16" x2="21" y2="16"></line>
+                            </svg>
                         </button>
 
                         <div class="menu-navigations">
