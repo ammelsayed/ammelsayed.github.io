@@ -165,7 +165,12 @@
     function createCard(item, section, typeLabel) {
         const card = document.createElement('div');
         card.className = 'latest-card';
-        card.onclick = () => window.location.href = item.link || section.page;
+        card.onclick = (event) => {
+            // A link inside the card opens on its own; let its native click
+            // through instead of navigating the current card to its page.
+            if (event.target.closest('a')) return;
+            window.location.href = item.link || section.page;
+        };
 
         const dateText = formatDateText(item);
 
@@ -184,6 +189,7 @@
         const heading = document.createElement('h3');
         heading.textContent = item.title || '';
         const abstract = document.createElement('p');
+        abstract.className = 'abstract';
         if (window.appendRichText) {
             window.appendRichText(abstract, item.description);
         } else {

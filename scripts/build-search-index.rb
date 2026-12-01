@@ -50,6 +50,13 @@ def plain_text(markdown)
   body.gsub(/\s+/, ' ').strip
 end
 
+# A description may carry an inline anchor to an external article. The search
+# snippet renders plain text, so strip the markup and keep the readable link
+# text instead of showing tags and the href verbatim.
+def plain_description(text)
+  text.to_s.gsub(/<[^>]+>/, ' ').gsub(/\s+/, ' ').strip
+end
+
 def tags_for(entry)
   parts = [entry['badge']]
   parts.concat(Array(entry['meta']).map { |item| item['text'] if item.is_a?(Hash) })
@@ -93,7 +100,7 @@ end
   JSON.parse(File.read(path)).each do |entry|
     items << {
       'title' => entry['title'].to_s,
-      'description' => entry['description'].to_s,
+      'description' => plain_description(entry['description']),
       'url' => (entry['link'].to_s.empty? ? fallback : entry['link'].to_s),
       'kind' => kind,
       'tags' => tags_for(entry),

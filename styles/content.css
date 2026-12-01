@@ -191,6 +191,12 @@ body main {
     color: var(--text-muted);
 }
 
+/* Links inside a card description read as links: keep the theme color and
+   underline them so they stand out from the muted body text. */
+.abstract a {
+    text-decoration: underline;
+}
+
 /* The byline is one row: avatar, name, then the metadata that belongs to the
    same line of information (date, venue, tag). */
 .author_information,
