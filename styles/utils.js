@@ -399,6 +399,7 @@ class CardRenderer {
         this.dataUrl = options.dataUrl;
         this.dataLoader = options.dataLoader || (() => loadStructuredData(this.dataUrl));
         this.listElementId = options.listElementId;
+        this.groupByYear = !!options.groupByYear;
 
         // Custom rendering function (optional, fallback to default)
         this.renderCardFn = options.renderCardFn || this.defaultRenderCard.bind(this);
@@ -411,11 +412,17 @@ class CardRenderer {
         try {
             this.allData = await this.dataLoader();
             
-            // Sort by date if available (latest first)
+            // Sort by date if available (latest first). Items with a missing
+            // or unparseable date sink to the bottom, after every valid date.
             this.allData.sort((a, b) => {
-                if (!a.date) return 1;
-                if (!b.date) return -1;
-                return new Date(b.date) - new Date(a.date);
+                const av = a.date ? new Date(a.date).getTime() : NaN;
+                const bv = b.date ? new Date(b.date).getTime() : NaN;
+                const aBad = Number.isNaN(av);
+                const bBad = Number.isNaN(bv);
+                if (aBad && bBad) return 0;
+                if (aBad) return 1;
+                if (bBad) return -1;
+                return bv - av;
             });
 
             this.displayItems(this.allData);
@@ -438,16 +445,64 @@ class CardRenderer {
         forgetCardImages(listEl);
         listEl.replaceChildren();
 
-        data.forEach(item => {
-            // Keep the callback signature (item, term, highlighter) that custom
-            // renderers were built against; the built-in list passes no term.
-            const card = this.renderCardFn(item, '', this.highlightText.bind(this));
-            listEl.appendChild(card);
-        });
+        if (this.groupByYear) {
+            this.appendYearGroups(listEl, data);
+        } else {
+            data.forEach(item => {
+                // Keep the callback signature (item, term, highlighter) that custom
+                // renderers were built against; the built-in list passes no term.
+                const card = this.renderCardFn(item, '', this.highlightText.bind(this));
+                listEl.appendChild(card);
+            });
+        }
 
         // One pass over the finished list, not one per card: a formula in a title
         // or in an abstract is drawn once the text is where the reader sees it.
         typesetMath(listEl);
+    }
+
+    // Year a card belongs to, derived from its ISO date. Cards without a
+    // parseable date fall through to a single trailing "Undated" group. The
+    // year is read in UTC so a date-only value isn't shifted to the previous
+    // year for viewers west of UTC.
+    itemYear(item) {
+        if (!item || !item.date) return null;
+        const parsed = new Date(item.date);
+        return Number.isNaN(parsed.getTime()) ? null : String(parsed.getUTCFullYear());
+    }
+
+    appendYearGroups(listEl, data) {
+        const groups = [];
+        const byYear = new Map();
+
+        data.forEach(item => {
+            const year = this.itemYear(item);
+            let bucket = byYear.get(year);
+            if (!bucket) {
+                bucket = [];
+                byYear.set(year, bucket);
+                groups.push({ year, items: bucket });
+            }
+            bucket.push(item);
+        });
+
+        groups.forEach(group => {
+            const section = document.createElement('section');
+            section.className = 'year-group' + (group.year == null ? ' year-group--undated' : '');
+
+            const heading = document.createElement('h2');
+            heading.className = 'year-heading';
+            heading.textContent = group.year == null ? 'Undated' : group.year;
+
+            const entries = document.createElement('div');
+            entries.className = 'year-entries';
+            group.items.forEach(item => {
+                entries.appendChild(this.renderCardFn(item, '', this.highlightText.bind(this)));
+            });
+
+            section.append(heading, entries);
+            listEl.appendChild(section);
+        });
     }
 
     // Kept for custom renderers that pass the highlighter through; with no term

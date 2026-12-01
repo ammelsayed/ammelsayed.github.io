@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (path.includes('/blog')) {
         config = {
             dataLoader: () => loadBlogPosts(),
-            listElementId: 'content-list'
+            listElementId: 'content-list',
+            groupByYear: true
         };
     } else if (path.includes('/projects')) {
         config = {
@@ -19,12 +20,14 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (path.includes('/events')) {
         config = {
             dataUrl: '/data/events.json',
-            listElementId: 'content-list'
+            listElementId: 'content-list',
+            groupByYear: true
         };
     } else if (path.includes('/publications')) {
         config = {
             dataUrl: '/data/publications.json',
-            listElementId: 'content-list'
+            listElementId: 'content-list',
+            groupByYear: true
         };
     }
 
