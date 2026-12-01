@@ -142,13 +142,20 @@ function metaHasDate(meta) {
     );
 }
 
-// Format an ISO-ish date as "Month YYYY" in UTC, matching the blog byline.
-// Returns an empty string when the date is missing or unparseable.
+// Format an ISO "YYYY-MM-DD" date as "Month YYYY" in UTC, matching the blog
+// byline. Out-of-range dates (e.g. Feb 30) are rejected instead of being
+// rolled over to the next month, and anything unparseable returns an empty
+// string.
 function formatYearMonth(value) {
     if (!value) return '';
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return '';
-    return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(value).trim());
+    if (!match) return '';
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '';
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 // Date-aware metadata: a card that carries an ISO date but no date entry in
