@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (path.includes('/projects')) {
         config = {
             dataUrl: '/data/projects.json',
-            listElementId: 'content-list'
+            listElementId: 'content-list',
+            groupByYear: true
         };
     } else if (path.includes('/events')) {
         config = {
