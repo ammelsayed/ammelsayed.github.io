@@ -43,14 +43,14 @@ header {
 }
 
 .header-searchbtn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--header-text) 10%, transparent);
 }
 
 .header-searchbtn svg {
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: white;
+  stroke: var(--header-text);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -91,7 +91,7 @@ header {
   height: 20px;
   flex: none;
   fill: none;
-  stroke: rgba(255, 255, 255, 0.6);
+  stroke: color-mix(in srgb, var(--header-text) 60%, transparent);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -104,13 +104,13 @@ header {
   border: none;
   outline: none;
   background: transparent;
-  color: white;
+  color: var(--header-text);
   font-size: 17px;
   font-family: inherit;
 }
 
 .header-search-field::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: color-mix(in srgb, var(--header-text) 50%, transparent);
 }
 
 .header-search-field::-webkit-search-cancel-button,
@@ -133,14 +133,14 @@ header {
 }
 
 .header-search-close:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--header-text) 10%, transparent);
 }
 
 .header-search-close svg {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: white;
+  stroke: var(--header-text);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -156,7 +156,7 @@ header {
   box-sizing: border-box;
   z-index: 2099;
   background: var(--header-bg);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--header-text) 8%, transparent);
   border-radius: 0 0 16px 16px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   overflow-y: auto;
@@ -208,7 +208,7 @@ header {
 
 .site-search-item.active,
 .site-search-item:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--header-text) 7%, transparent);
 }
 
 .site-search-line {
@@ -244,7 +244,7 @@ header {
   margin-top: 2px;
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--header-text) 55%, transparent);
 }
 
 .site-search-item mark {
@@ -256,7 +256,7 @@ header {
 .site-search-empty {
   padding: 22px 10px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--header-text) 55%, transparent);
 }
 
 /* The status area is empty when there is nothing to say and must not leave a gap. */
@@ -268,18 +268,18 @@ header {
   display: flex;
   gap: 16px;
   padding: 10px 10px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--header-text) 6%, transparent);
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in srgb, var(--header-text) 40%, transparent);
 }
 
 .site-search-foot kbd {
   font: inherit;
   padding: 1px 4px;
   margin-right: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--header-text) 16%, transparent);
   border-radius: 4px;
-  color: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--header-text) 60%, transparent);
 }
 
 @media (max-width: 700px) {
@@ -324,14 +324,14 @@ header {
 }
 
 .theme-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--header-text) 10%, transparent);
 }
 
 .theme-toggle svg {
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: white;
+  stroke: var(--header-text);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -355,7 +355,7 @@ header {
   flex-direction: row; /* Items are placed left to right. */
   justify-content: space-between;   /*  Aligns flex items along the main axis (defined by flex-direction). */
   align-items: center; /*  Aligns flex items along the cross axis: */
-  color: white;
+  color: var(--header-text);
 }
 
 /*%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
@@ -386,12 +386,12 @@ header {
 .logo-container a {
   display: flex;
   align-items: center;
-  color: white;
+  color: var(--header-text);
   text-decoration: none;
 }
 
 .logo-container a:hover {
-  color: white;
+  color: var(--header-text);
 }
 
 .logo-container h1 {
@@ -449,7 +449,7 @@ header {
   font-size: 16px;
   font-weight: 300;
   font-family: var(--font-default);
-  color: white;
+  color: var(--header-text);
   border-top: 3px solid rgba(0, 0, 0, 0);
   transition: border-top 0.8s ease, font-weight 0.2s ease, font-size 0.3s ease;
 }
@@ -457,7 +457,7 @@ header {
 
 .navigations nav ul li a:hover,
 .navigations nav ul li a.active {
-    border-top: 2px solid white;
+    border-top: 2px solid var(--header-text);
     font-weight: 320;
     font-size: 16px;
   }
@@ -502,7 +502,7 @@ header {
   left: 10px;
   right: 10px;
   height: 3px;
-  background-color: white;
+  background-color: var(--header-text);
   border-radius: 2px;
   display: block;
   transform-origin: center;
@@ -538,7 +538,7 @@ header {
   box-sizing: border-box; /* the height below is the whole panel, padding included */
   height: calc(100vh - 80px);
   height: calc(100dvh - 80px); /* mobile browsers: use the space actually visible */
-  background: rgba(10, 10, 10);
+  background: var(--header-bg);
   transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;

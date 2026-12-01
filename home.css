@@ -244,13 +244,13 @@ section h2, section h3, section h4 {
     font-size: 0.9rem;
     font-weight: 600;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0, 51, 102, 0.2);
+    box-shadow: 0 4px 15px var(--shadow-color);
 }
 
 .email-btn:hover {
     background: var(--secondary-color);
     transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0, 51, 102, 0.3);
+    box-shadow: 0 6px 20px var(--shadow-color);
 }
 
 @keyframes fadeInSlideLeft {

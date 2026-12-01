@@ -262,8 +262,8 @@ body {
 .blog-post-content blockquote {
     margin: 0;
     padding: 0 1em;
-    color: #656d76;
-    border-left: .25em solid #d0d7de;
+    color: var(--text-muted);
+    border-left: .25em solid var(--border-color);
 }
 
 .blog-post-content blockquote > :first-child {
@@ -367,7 +367,8 @@ body {
        the body drops to 15px. */
     font-size: max(75%, 12px);
     line-height: 1.45;
-    background-color: #2d2d2d !important;
+    background-color: var(--code-block-bg) !important;
+    color: var(--code-block-text);
     border-radius: 6px;
 }
 
@@ -406,7 +407,7 @@ body {
 .copy-btn.copied {
     background: var(--secondary-color);
     border-color: var(--secondary-color);
-    color: white;
+    color: var(--btn-text-color);
 }
 
 /* Touch screens have no hover, so the button that only appears on hover never
@@ -424,10 +425,10 @@ body {
     margin: 0;
     font-size: 85%;
     white-space: break-spaces;
-    background-color: rgba(175, 184, 193, 0.2);
+    background-color: var(--inline-code-bg);
     border-radius: 6px;
     font-family: var(--font-mono);
-    color: #cf222e;
+    color: var(--inline-code-color);
 }
 
 /* A percentage here resolves against whatever contains the code, and in a
@@ -483,16 +484,16 @@ body {
 
 .blog-post-content th, .blog-post-content td {
     padding: 6px 13px;
-    border: 1px solid #d0d7de;
+    border: 1px solid var(--border-color);
 }
 
 .blog-post-content tr {
-    background-color: #ffffff;
-    border-top: 1px solid #d0d7de;
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--border-color);
 }
 
 .blog-post-content tr:nth-child(2n) {
-    background-color: #f6f8fa;
+    background-color: var(--card-muted);
 }
 
 /* Links - GitHub style */
