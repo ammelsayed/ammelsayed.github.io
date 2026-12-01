@@ -122,6 +122,36 @@ function appendMetaItems(target, meta) {
     });
 }
 
+// Whether a metadata entry already carries a date: the calendar icon or a
+// "Month YYYY" label, matching the byline detection used on blog posts.
+function metaHasDate(meta) {
+    return Array.isArray(meta) && meta.some(m =>
+        m.icon === '🗓️' || /^[A-Za-z]+ \d{4}$/.test(String(m.text || ''))
+    );
+}
+
+// Format an ISO-ish date as "Month YYYY" in UTC, matching the blog byline.
+// Returns an empty string when the date is missing or unparseable.
+function formatYearMonth(value) {
+    if (!value) return '';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return '';
+    return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Date-aware metadata: a card that carries an ISO date but no date entry in
+// its meta gets a calendar byline item, so projects show their date like
+// publications, events, and blog posts do. Existing date entries are kept
+// as-is and are never duplicated.
+function metaWithDate(item) {
+    const meta = Array.isArray(item.meta) ? item.meta.slice() : [];
+    if (metaHasDate(meta)) return meta;
+    const label = formatYearMonth(item.date);
+    if (!label) return meta;
+    meta.unshift({ icon: '🗓️', text: label });
+    return meta;
+}
+
 window.metaIconFor = metaIconFor;
 
 // Descriptions in data/*.yaml are authored HTML (press links, bold labels).
@@ -436,6 +466,8 @@ class CardRenderer {
         titleEl.textContent = item.title == null ? '' : String(item.title);
         content.appendChild(titleEl);
 
+        const meta = metaWithDate(item);
+
         // Author info (for blogs)
         if (item.author) {
             const authorBox = document.createElement('div');
@@ -463,12 +495,12 @@ class CardRenderer {
 
             // The date belongs to the byline, not to a line of its own: the card
             // header reads better as one row than as three stacked ones.
-            appendMetaItems(authorBox, item.meta);
+            appendMetaItems(authorBox, meta);
             content.appendChild(authorBox);
-        } else if (item.meta && Array.isArray(item.meta) && item.meta.length > 0) {
+        } else if (meta.length > 0) {
             const metaRow = document.createElement('div');
             metaRow.className = 'card-meta';
-            appendMetaItems(metaRow, item.meta);
+            appendMetaItems(metaRow, meta);
             content.appendChild(metaRow);
         }
 
