@@ -425,8 +425,11 @@ class CardRenderer {
                 return bv - av;
             });
 
-            this.updateTitleCount(this.allData.length);
             this.displayItems(this.allData);
+            // Only stamp the title count after the list rendered successfully,
+            // so a render failure that falls back to the error message does
+            // not leave a count for items that were never shown.
+            this.updateTitleCount(this.allData.length);
         } catch (error) {
             console.error(`Error loading data from ${this.dataUrl}:`, error);
             const listEl = document.getElementById(this.listElementId);
