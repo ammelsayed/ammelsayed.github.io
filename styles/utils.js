@@ -122,11 +122,23 @@ function appendMetaItems(target, meta) {
     });
 }
 
-// Whether a metadata entry already carries a date: the calendar icon or a
-// "Month YYYY" label, matching the byline detection used on blog posts.
+// A byline label that is an actual date: a full or abbreviated month name
+// followed by a four-digit year. A bare "Word YYYY" tag (e.g. a venue) must
+// not be mistaken for a date.
+const DATE_LABEL_RE = /^(January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sep|October|Oct|November|Nov|December|Dec)\s+\d{4}$/i;
+
+// Resolve a metadata emoji to its outline-icon name, mirroring metaIconFor.
+function metaIconName(icon) {
+    if (!icon) return null;
+    const key = String(icon).replace(/\uFE0F|\u200D/g, '');
+    return META_ICONS[key] || null;
+}
+
+// Whether a metadata entry already carries a date: any calendar outline icon
+// or a real "Month YYYY" label, matching the byline detection used on posts.
 function metaHasDate(meta) {
     return Array.isArray(meta) && meta.some(m =>
-        m.icon === '🗓️' || /^[A-Za-z]+ \d{4}$/.test(String(m.text || ''))
+        metaIconName(m.icon) === 'calendar' || DATE_LABEL_RE.test(String(m.text || '').trim())
     );
 }
 
