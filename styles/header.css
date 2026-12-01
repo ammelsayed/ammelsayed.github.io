@@ -474,49 +474,86 @@ header {
   z-index: 2000;
 }
 
-/* button basics (small, clean) */
+/* button basics: 36px circular hit area matching the search button */
 .header-menu .menu-button button {
-  width: 48px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   background: transparent;
   border: none;
   padding: 0;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative; /* important for absolute lines */
   cursor: pointer;
+  border-radius: 50%;
+  transition: background-color var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* lines */
-.header-menu .menu-button .line {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  height: 3px;
-  background-color: var(--header-text);
-  border-radius: 2px;
-  display: block;
+.header-menu .menu-button button:hover {
+  background-color: color-mix(in srgb, var(--header-text) 10%, transparent);
+}
+
+/* icon: 20px outline SVG, same stroke weight as the search and theme icons */
+.header-menu .menu-button button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--header-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* each bread group converges to the center; the line inside rotates */
+.header-menu .menu-button button svg .bread {
+  transform-box: fill-box;
   transform-origin: center;
-  transition: transform 450ms cubic-bezier(.2,.8,.2,1), top 450ms cubic-bezier(.2,.8,.2,1), opacity 330ms ease;
+  transition: transform 120ms cubic-bezier(0.42, 0, 1, 1);
+  will-change: transform;
 }
 
-/* place as "=" initially */
-.header-menu .menu-button .line:nth-child(1) { 
-  top: calc(50% - 8px);
-}
-.header-menu .menu-button .line:nth-child(2) { 
-  top: calc(50% + 8px);
+.header-menu .menu-button button svg .bread line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms cubic-bezier(0, 0, 0.58, 1);
 }
 
-/* morph burger -> X when .active on wrapper (.menu-button) */
-/* move first and third to center and rotate; hide middle */
-.header-menu .menu-button.active .line:nth-child(1) {
-  top: calc(50% - 1.5px);
+/* open: bars draw together to the center first, then rotate opposite into
+   the cross. 0.24s total, ease-in to the midpoint then ease-out, matching
+   the apple.com bread-line morph. */
+.header-menu .menu-button.active button svg .bread-top {
+  transform: translateY(3.33px);
+}
+.header-menu .menu-button.active button svg .bread-bottom {
+  transform: translateY(-3.33px);
+}
+.header-menu .menu-button.active button svg .bread-top line {
   transform: rotate(45deg);
+  transition-delay: 120ms;
 }
-.header-menu .menu-button.active .line:nth-child(2) {
-  top: calc(50% - 1.5px);
+.header-menu .menu-button.active button svg .bread-bottom line {
   transform: rotate(-45deg);
+  transition-delay: 120ms;
+}
+
+/* close: cross rotates back to the center horizontal first, then the bars
+   separate, reversing the open sequence. Transitions interpolate from the
+   current transform, so toggling mid-animation does not snap to the cross. */
+.header-menu .menu-button.closing button svg .bread-top {
+  transform: translateY(0);
+  transition-delay: 120ms;
+}
+.header-menu .menu-button.closing button svg .bread-bottom {
+  transform: translateY(0);
+  transition-delay: 120ms;
+}
+.header-menu .menu-button.closing button svg .bread-top line {
+  transform: rotate(0deg);
+}
+.header-menu .menu-button.closing button svg .bread-bottom line {
+  transform: rotate(0deg);
 }
 
 /* Full-screen panel (starts hidden above the viewport and slides down) */
@@ -665,16 +702,19 @@ header {
     padding: 6px;
   }
 
-  .header-menu .menu-button button {
-    width: 40px;
-    height: 36px;
-  }
-
   .header-menu .menu-button .menu-navigations,
   .header-menu .menu-navigations {
     top: 60px;
     height: calc(100vh - 60px);
     height: calc(100dvh - 60px);
     padding-top: 24px;
+  }
+}
+
+/* Honor reduced-motion preferences: skip the bread morph transitions */
+@media (prefers-reduced-motion: reduce) {
+  .header-menu .menu-button button svg .bread,
+  .header-menu .menu-button button svg .bread line {
+    transition: none;
   }
 }
