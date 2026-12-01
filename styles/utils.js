@@ -412,11 +412,17 @@ class CardRenderer {
         try {
             this.allData = await this.dataLoader();
             
-            // Sort by date if available (latest first)
+            // Sort by date if available (latest first). Items with a missing
+            // or unparseable date sink to the bottom, after every valid date.
             this.allData.sort((a, b) => {
-                if (!a.date) return 1;
-                if (!b.date) return -1;
-                return new Date(b.date) - new Date(a.date);
+                const av = a.date ? new Date(a.date).getTime() : NaN;
+                const bv = b.date ? new Date(b.date).getTime() : NaN;
+                const aBad = Number.isNaN(av);
+                const bBad = Number.isNaN(bv);
+                if (aBad && bBad) return 0;
+                if (aBad) return 1;
+                if (bBad) return -1;
+                return bv - av;
             });
 
             this.displayItems(this.allData);
@@ -456,11 +462,13 @@ class CardRenderer {
     }
 
     // Year a card belongs to, derived from its ISO date. Cards without a
-    // parseable date fall through to a single trailing "Undated" group.
+    // parseable date fall through to a single trailing "Undated" group. The
+    // year is read in UTC so a date-only value isn't shifted to the previous
+    // year for viewers west of UTC.
     itemYear(item) {
         if (!item || !item.date) return null;
         const parsed = new Date(item.date);
-        return Number.isNaN(parsed.getTime()) ? null : String(parsed.getFullYear());
+        return Number.isNaN(parsed.getTime()) ? null : String(parsed.getUTCFullYear());
     }
 
     appendYearGroups(listEl, data) {
