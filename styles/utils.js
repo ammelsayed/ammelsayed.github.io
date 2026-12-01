@@ -122,6 +122,55 @@ function appendMetaItems(target, meta) {
     });
 }
 
+// A byline label that is an actual date: a full or abbreviated month name
+// followed by a four-digit year. A bare "Word YYYY" tag (e.g. a venue) must
+// not be mistaken for a date.
+const DATE_LABEL_RE = /^(January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sep|October|Oct|November|Nov|December|Dec)\s+\d{4}$/i;
+
+// Resolve a metadata emoji to its outline-icon name, mirroring metaIconFor.
+function metaIconName(icon) {
+    if (!icon) return null;
+    const key = String(icon).replace(/\uFE0F|\u200D/g, '');
+    return META_ICONS[key] || null;
+}
+
+// Whether a metadata entry already carries a date: any calendar outline icon
+// or a real "Month YYYY" label, matching the byline detection used on posts.
+function metaHasDate(meta) {
+    return Array.isArray(meta) && meta.some(m =>
+        metaIconName(m.icon) === 'calendar' || DATE_LABEL_RE.test(String(m.text || '').trim())
+    );
+}
+
+// Format an ISO "YYYY-MM-DD" date as "Month YYYY" in UTC, matching the blog
+// byline. Out-of-range dates (e.g. Feb 30) are rejected instead of being
+// rolled over to the next month, and anything unparseable returns an empty
+// string.
+function formatYearMonth(value) {
+    if (!value) return '';
+    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(value).trim());
+    if (!match) return '';
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '';
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Date-aware metadata: a card that carries an ISO date but no date entry in
+// its meta gets a calendar byline item, so projects show their date like
+// publications, events, and blog posts do. Existing date entries are kept
+// as-is and are never duplicated.
+function metaWithDate(item) {
+    const meta = Array.isArray(item.meta) ? item.meta.slice() : [];
+    if (metaHasDate(meta)) return meta;
+    const label = formatYearMonth(item.date);
+    if (!label) return meta;
+    meta.unshift({ icon: '🗓️', text: label });
+    return meta;
+}
+
 window.metaIconFor = metaIconFor;
 
 // Descriptions in data/*.yaml are authored HTML (press links, bold labels).
@@ -436,6 +485,8 @@ class CardRenderer {
         titleEl.textContent = item.title == null ? '' : String(item.title);
         content.appendChild(titleEl);
 
+        const meta = metaWithDate(item);
+
         // Author info (for blogs)
         if (item.author) {
             const authorBox = document.createElement('div');
@@ -463,12 +514,12 @@ class CardRenderer {
 
             // The date belongs to the byline, not to a line of its own: the card
             // header reads better as one row than as three stacked ones.
-            appendMetaItems(authorBox, item.meta);
+            appendMetaItems(authorBox, meta);
             content.appendChild(authorBox);
-        } else if (item.meta && Array.isArray(item.meta) && item.meta.length > 0) {
+        } else if (meta.length > 0) {
             const metaRow = document.createElement('div');
             metaRow.className = 'card-meta';
-            appendMetaItems(metaRow, item.meta);
+            appendMetaItems(metaRow, meta);
             content.appendChild(metaRow);
         }
 
