@@ -98,11 +98,33 @@ body {
 #waline {
     --waline-theme-color : var(--primary-color);
     --waline-active-color : var(--secondary-color);
+
+    /* Surface and text follow the site tokens, so the comment panel matches the
+       cards in either theme instead of Waline's own light defaults. The vars
+       below cover the panel, inputs, borders, muted labels and inline code. */
+    --waline-color: var(--text-color);
+    --waline-dark-grey: var(--text-muted);
+    --waline-light-grey: var(--text-muted);
+    --waline-bg-color: var(--card-bg);
+    --waline-bg-color-light: var(--card-muted);
+    --waline-bg-color-hover: var(--card-muted);
+    --waline-border-color: var(--border-color);
+    /* Redeclared as a shorthand: the Waline default defers its color to
+       --waline-border-color, which resolves against the old light default. */
+    --waline-border: 1px solid var(--border-color);
+    --waline-disable-bg-color: var(--card-muted);
+    --waline-disable-color: var(--text-color);
+    --waline-bq-color: var(--card-muted);
+    --waline-info-bg-color: var(--card-muted);
+    --waline-info-color: var(--text-muted);
+    --waline-white: var(--btn-text-color);
+    --waline-code-bg-color: var(--code-block-bg);
+
     /* The comments are reading text and follow the article's family. Waline
        styles the editor and its buttons itself, so the family is handed to the
        controls explicitly; its code blocks keep their own monospace. */
     font-family: var(--font-body);
-    max-width: var(--container-max-width); 
+    max-width: var(--container-max-width);
     margin: 0 auto;
     padding: 10px 0px 100px 0px;
 }
