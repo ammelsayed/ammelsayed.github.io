@@ -304,7 +304,12 @@ body main {
         font-size: 13px;
     }
     /* Phones drop the timeline treatment entirely: no rail, no knob, no
-       year label, no indent — the cards return to the original flat stack. */
+       year label, no indent — the cards return to the original flat stack.
+       The group's vertical margin is removed too, so cards across a year
+       boundary keep the same spacing as cards in the same year. */
+    .year-group {
+        margin: 0;
+    }
     .year-group::before,
     .year-group::after,
     .year-heading {
