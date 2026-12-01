@@ -390,13 +390,23 @@ class CardRenderer {
         listEl.replaceChildren();
 
         data.forEach(item => {
-            const card = this.renderCardFn(item);
+            // Keep the callback signature (item, term, highlighter) that custom
+            // renderers were built against; the built-in list passes no term.
+            const card = this.renderCardFn(item, '', this.highlightText.bind(this));
             listEl.appendChild(card);
         });
 
         // One pass over the finished list, not one per card: a formula in a title
         // or in an abstract is drawn once the text is where the reader sees it.
         typesetMath(listEl);
+    }
+
+    // Kept for custom renderers that pass the highlighter through; with no term
+    // it returns the text unchanged.
+    highlightText(text, term) {
+        if (!term || !text) return text;
+        const regex = new RegExp(`(${term.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
+        return String(text).replace(regex, '<span class="highlight">$1</span>');
     }
 
     /**
