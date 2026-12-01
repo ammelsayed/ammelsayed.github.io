@@ -134,6 +134,9 @@ class MyHeader extends HTMLElement {
         refreshIcons(pref);
 
         toggleBtn.addEventListener('click', () => {
+            // Adopt any preference changed in another tab before advancing the
+            // cycle, so a stale captured choice cannot overwrite a newer one.
+            pref = theme.getPreference();
             pref = cycle[pref] || 'system';
             persist(pref);
         });
@@ -152,7 +155,11 @@ class MyHeader extends HTMLElement {
     // failed to load, so the header never throws and the search still works.
     _themeFallback() {
         const VALID = ['light', 'dark', 'system'];
+        const listeners = [];
+        let memoryPref = null;
+
         const getPreference = () => {
+            if (memoryPref) return memoryPref;
             try {
                 const stored = window.localStorage.getItem('theme');
                 return VALID.indexOf(stored) !== -1 ? stored : 'system';
@@ -170,18 +177,41 @@ class MyHeader extends HTMLElement {
         };
         const resolve = (p) => (p === 'light' || p === 'dark') ? p : (prefersDark() ? 'dark' : 'light');
         const apply = (p) => document.documentElement.setAttribute('data-theme', resolve(p));
+        const applyCurrent = () => apply(getPreference());
+        const notify = () => listeners.forEach((fn) => fn());
+
+        // Follow the OS while in system mode, and adopt changes from other
+        // tabs, mirroring the bootstrap behavior as closely as possible.
+        if (window.matchMedia) {
+            try {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onSchemeChange = () => {
+                    if (getPreference() === 'system') { applyCurrent(); notify(); }
+                };
+                if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+                else if (mq.addListener) mq.addListener(onSchemeChange);
+            } catch (e) { /* matchMedia unusable: skip OS follow */ }
+        }
+        window.addEventListener('storage', (e) => {
+            if (e.key !== null && e.key !== 'theme') return;
+            memoryPref = null;
+            applyCurrent();
+            notify();
+        });
+
         return {
             STORAGE_KEY: 'theme',
             getPreference,
             resolveTheme: resolve,
             apply,
             persist(pref) {
+                memoryPref = pref;
                 try { window.localStorage.setItem('theme', pref); } catch (e) { /* ignore */ }
                 apply(pref);
             },
-            applyCurrent() {},
+            applyCurrent,
             systemPrefersDark: prefersDark,
-            onPreferenceSync() {}
+            onPreferenceSync: (fn) => listeners.push(fn)
         };
     }
 
