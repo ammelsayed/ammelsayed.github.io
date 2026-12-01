@@ -49,7 +49,7 @@ class MyHeader extends HTMLElement {
                             <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
                         </svg>
                     </button>
-                    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark theme">
+                    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme" title="Theme">
                         <svg class="sun-icon" viewBox="0 0 24 24" style="display: none;">
                             <circle cx="12" cy="12" r="5"></circle>
                             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -61,8 +61,13 @@ class MyHeader extends HTMLElement {
                             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                         </svg>
-                        <svg class="moon-icon" viewBox="0 0 24 24">
+                        <svg class="moon-icon" viewBox="0 0 24 24" style="display: none;">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <svg class="system-icon" viewBox="0 0 24 24" style="display: none;">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
                         </svg>
                     </button>
                 </div>
@@ -100,17 +105,37 @@ class MyHeader extends HTMLElement {
         const toggleBtn = this.querySelector('#theme-toggle');
         const sunIcon = toggleBtn.querySelector('.sun-icon');
         const moonIcon = toggleBtn.querySelector('.moon-icon');
-        
-        const currentTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', currentTheme);
-        this.updateIcons(currentTheme, sunIcon, moonIcon);
+        const systemIcon = toggleBtn.querySelector('.system-icon');
+
+        const theme = window.__theme;
+        const cycle = { light: 'dark', dark: 'system', system: 'light' };
+        const labels = { light: 'Light', dark: 'Dark', system: 'System' };
+
+        const persist = (pref) => {
+            try {
+                window.localStorage.setItem(theme.STORAGE_KEY, pref);
+            } catch (e) { /* private-mode storage: keep the in-memory choice */ }
+            theme.apply(pref);
+            this.updateIcons(pref, sunIcon, moonIcon, systemIcon, toggleBtn, labels);
+        };
+
+        let pref = theme.getPreference();
+        theme.apply(pref);
+        this.updateIcons(pref, sunIcon, moonIcon, systemIcon, toggleBtn, labels);
 
         toggleBtn.addEventListener('click', () => {
-            const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', theme);
-            localStorage.setItem('theme', theme);
-            this.updateIcons(theme, sunIcon, moonIcon);
+            pref = cycle[pref] || 'system';
+            persist(pref);
         });
+
+        // Follow the OS color-scheme only while the reader hasn't pinned a
+        // light/dark theme. A pinned choice ignores OS changes.
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSchemeChange = () => {
+            if (theme.getPreference() === 'system') theme.apply('system');
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+        else if (mq.addListener) mq.addListener(onSchemeChange);
     }
 
     // The field covers the bar and the results hang under it. Both are what the
@@ -219,14 +244,13 @@ class MyHeader extends HTMLElement {
         });
     }
 
-    updateIcons(theme, sunIcon, moonIcon) {
-        if (theme === 'light') {
-            sunIcon.style.display = 'none';
-            moonIcon.style.display = 'block';
-        } else {
-            sunIcon.style.display = 'block';
-            moonIcon.style.display = 'none';
-        }
+    updateIcons(pref, sunIcon, moonIcon, systemIcon, toggleBtn, labels) {
+        sunIcon.style.display = pref === 'light' ? 'block' : 'none';
+        moonIcon.style.display = pref === 'dark' ? 'block' : 'none';
+        systemIcon.style.display = pref === 'system' ? 'block' : 'none';
+        const label = labels[pref] || 'System';
+        toggleBtn.setAttribute('aria-label', `Theme: ${label}`);
+        toggleBtn.setAttribute('title', `Theme: ${label}`);
     }
 
     highlightActiveLink() {
