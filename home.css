@@ -390,8 +390,8 @@ section h2, section h3, section h4 {
     font-family: var(--font-default);
     font-size: 11px;
     font-weight: 600;
-    background: var(--primary-color);
-    color: var(--btn-text-color);
+    background: var(--badge-bg);
+    color: var(--badge-color);
 }
 
 .latest-card .date {
