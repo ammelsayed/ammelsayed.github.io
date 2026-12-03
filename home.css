@@ -288,8 +288,17 @@ section h2, section h3, section h4 {
         text-align: center;
         gap: 30px;
     }
+    /* Stacked, the portrait leads and the actions follow it, so the
+       call-to-action row sits under the picture rather than above it. */
+    #greetings-image {
+        order: -1;
+    }
     #greetings-text {
         align-items: center;
+    }
+    .greetings-actions {
+        align-self: stretch;
+        justify-content: center;
     }
     #greetings-text .home-bio {
         text-align: center;
