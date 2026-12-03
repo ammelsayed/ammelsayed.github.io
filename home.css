@@ -229,11 +229,14 @@ section h2, section h3, section h4 {
 
 .greetings-actions {
     margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     opacity: 0;
     animation: fadeInSlideLeft 0.8s ease forwards 0.8s;
 }
 
-.email-btn {
+.greetings-btn {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -247,7 +250,7 @@ section h2, section h3, section h4 {
     box-shadow: 0 4px 15px var(--shadow-color);
 }
 
-.email-btn:hover {
+.greetings-btn:hover {
     background: var(--secondary-color);
     transform: translateY(-3px);
     box-shadow: 0 6px 20px var(--shadow-color);
