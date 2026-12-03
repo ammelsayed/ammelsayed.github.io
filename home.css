@@ -314,7 +314,7 @@ section h2, section h3, section h4 {
        pushes the greeting off the first screen on a phone. */
     #greetings {
         margin: 24px auto;
-        padding: 28px 20px;
+        padding: 28px 14px;
         gap: 20px;
     }
     #greetings #greetings-image {
@@ -326,6 +326,27 @@ section h2, section h3, section h4 {
     }
     #greetings-text h1 {
         font-size: 24px;
+    }
+    /* The affiliation is one name, so it reads on a single line: the size and
+       the narrower card padding leave room for it beside the buttons. */
+    #greetings-text .affiliation {
+        font-size: 0.85rem;
+    }
+    /* Two actions share the row on a phone. A capped width keeps each pill a
+       comfortable size, and the equal basis keeps both the same width. */
+    .greetings-actions {
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        gap: 8px;
+    }
+    .greetings-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 12px 10px;
+        font-size: 0.85rem;
+        gap: 8px;
     }
 }
 
