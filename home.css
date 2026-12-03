@@ -125,19 +125,7 @@ section h2, section h3, section h4 {
   border-radius: var(--radius-lg);
   box-shadow: 0 10px 30px var(--shadow-color);
   gap: 60px;
-  overflow: hidden;
-  position: relative;
   box-sizing: border-box;
-}
-
-#greetings::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 6px;
-    height: 100%;
-    background: var(--primary-color);
 }
 
 #greetings #greetings-image {
@@ -302,10 +290,6 @@ section h2, section h3, section h4 {
     }
     #greetings-text .home-bio {
         text-align: center;
-    }
-    #greetings::before {
-        width: 100%;
-        height: 4px;
     }
 }
 
