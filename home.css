@@ -229,14 +229,20 @@ section h2, section h3, section h4 {
 
 .greetings-actions {
     margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     opacity: 0;
     animation: fadeInSlideLeft 0.8s ease forwards 0.8s;
 }
 
-.email-btn {
+.greetings-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
+    box-sizing: border-box;
+    min-width: 180px;
     padding: 12px 25px;
     background: var(--primary-color);
     color: var(--btn-text-color) !important;
@@ -247,7 +253,7 @@ section h2, section h3, section h4 {
     box-shadow: 0 4px 15px var(--shadow-color);
 }
 
-.email-btn:hover {
+.greetings-btn:hover {
     background: var(--secondary-color);
     transform: translateY(-3px);
     box-shadow: 0 6px 20px var(--shadow-color);
@@ -282,8 +288,17 @@ section h2, section h3, section h4 {
         text-align: center;
         gap: 30px;
     }
+    /* Stacked, the portrait leads and the actions follow it, so the
+       call-to-action row sits under the picture rather than above it. */
+    #greetings-image {
+        order: -1;
+    }
     #greetings-text {
         align-items: center;
+    }
+    .greetings-actions {
+        align-self: stretch;
+        justify-content: center;
     }
     #greetings-text .home-bio {
         text-align: center;
