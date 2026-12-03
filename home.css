@@ -239,7 +239,10 @@ section h2, section h3, section h4 {
 .greetings-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
+    box-sizing: border-box;
+    min-width: 180px;
     padding: 12px 25px;
     background: var(--primary-color);
     color: var(--btn-text-color) !important;
