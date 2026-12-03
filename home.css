@@ -350,6 +350,25 @@ section h2, section h3, section h4 {
     }
 }
 
+/* The smallest phones leave too little room for the affiliation and the two
+   labels at the size above, so the same layout steps down once more. */
+@media (max-width: 350px) {
+    #greetings {
+        padding: 24px 12px;
+    }
+    #greetings-text .affiliation {
+        font-size: 0.72rem;
+    }
+    .greetings-btn {
+        padding: 12px 8px;
+        font-size: 0.72rem;
+        gap: 6px;
+    }
+    .greetings-btn svg {
+        flex: 0 0 auto;
+    }
+}
+
 .recents{
     display: flex;
     flex-direction: column;
