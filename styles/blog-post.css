@@ -231,6 +231,25 @@ body {
     word-wrap: break-word;
 }
 
+/* The reading pages (About and every post) set their prose at one and a half
+   line spacing and justify it, so the text fills the column to both edges.
+   Justifying works by stretching the spaces between words, and a narrow
+   column cannot absorb much of that: a phone would open wide gaps on one
+   line and pack the next one tight. Below 480px the text therefore reads
+   ragged-right, which is the same call the card abstracts already make. */
+.blog-post-content p,
+.blog-post-content li {
+    line-height: 1.5;
+    text-align: justify;
+}
+
+@media (max-width: 480px) {
+    .blog-post-content p,
+    .blog-post-content li {
+        text-align: left;
+    }
+}
+
 .blog-post-content h1:first-child {
     display: none !important;
 }
