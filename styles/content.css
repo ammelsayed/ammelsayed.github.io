@@ -76,6 +76,7 @@ body main {
     --timeline-display: none;
     --timeline-card-inset: 0px;
     --timeline-group-gap: 0px;
+    --timeline-year-boundary: 20px;
 }
 
 .timeline-off .year-entries > :first-child {
@@ -85,6 +86,14 @@ body main {
 .year-group {
     position: relative;
     margin: var(--timeline-group-gap, 10px) 0;
+}
+
+/* Every year's first card loses its top margin when the unit is off, so a
+   boundary between two years would close up to half the spacing that two
+   cards in the same year keep. The boundary carries that half back, which
+   leaves one rhythm of 40px between cards whether they share a year or not. */
+.year-group + .year-group {
+    margin-top: calc(var(--timeline-group-gap, 10px) + var(--timeline-year-boundary, 0px));
 }
 
 /* Rail: hangs inside the content edge, immediately left of the year label,
@@ -373,6 +382,7 @@ body main {
         --timeline-display: none;
         --timeline-card-inset: 0px;
         --timeline-group-gap: 0px;
+        --timeline-year-boundary: 20px;
     }
     .year-entries > :first-child {
         margin-top: 0;
