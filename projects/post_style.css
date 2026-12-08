@@ -38,7 +38,9 @@ body {
 /* Defining the title of any page */
 
 .page-top {
-    margin: var(--page-top-margin) 0px 20px 0px;
+    /* this page keeps its own title block but not its own spacing: the
+       title sits the shared distance under the header, as on every page */
+    margin: calc(var(--header-to-title) - var(--page-gutter)) 0px 20px 0px;
     padding: 10px 30px;
     width: 100%;
     max-width: var(--container-max-width);
