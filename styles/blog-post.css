@@ -7,14 +7,29 @@ body {
     padding: 0;
 }
 
+/* The article and its Contents box sit inside the page column declared in
+   theme.css, so this wrapper only lays them out: it adds no width of its own
+   and no side padding, or the article would start inside the page title's
+   edge instead of on it. */
 .blog-post-wrapper {
-    max-width: var(--container-max-width) ;
-    margin: 0 auto;
-    padding: var(--page-top-margin) 20px 10px 20px;
+    /* The article title takes the same offset under the header as every page
+       title. It is measured from the header, so the body's own padding is
+       subtracted; on a phone the old value put the title 40px down instead
+       of 80px. */
+    padding: calc(var(--header-to-title) - var(--page-gutter)) 0 10px;
     display: flex;
     flex-direction: row;
     gap: 40px;
     position: relative;
+}
+
+/* A page that already draws a title block above the article has supplied the
+   offset under the header. The wrapper only needs its own top padding when it
+   is the first thing under the header, as it is on a post page. Without this
+   the about page stacks the title gap and the wrapper's offset, and its text
+   starts 100px under the title instead of 40px. */
+.page-top + .blog-post-wrapper {
+    padding-top: 0;
 }
 
 /* One loading state for the article ---------------------------------------------
@@ -752,7 +767,9 @@ body {
 @media (max-width: 1024px) {
     .blog-post-wrapper {
         flex-direction: column;
-        padding: 40px 20px;
+        /* the tablet block used to drop the top padding to 40px, which put
+           the title 60px under the header; the offset holds here too */
+        padding: calc(var(--header-to-title) - var(--page-gutter)) 0 40px;
     }
     /* The sidebar does not fit beside the article below this width */
     .toc-container {

@@ -31,31 +31,23 @@ body {
     /* align-items: stretch;  */
 }
 
-body main {
-    margin: 0px;   /* Space outside the border */
-    padding: 20px;  /* Space inside the border, between content and border */
-    flex: 1; /* Fills available space */
-    font-family: var(--font-default);
-    display: flex;
-    flex-direction: column; 
-    justify-content: flex-start;   
-    align-items: center; 
-    background-color: var(--background-color);
-    color: var(--text-color);
-}
+/* The page body layout and the column it sits in are declared in theme.css,
+   so this page starts on the same edge as the header and the footer. */
 
 /* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 /* Defining the title of any page */
 
 .page-top {
-    margin: var(--page-top-margin) 0px 20px 0px;
-    padding: 10px 30px;
+    /* this page keeps its own title block but not its own spacing: the
+       title sits the shared distance under the header, as on every page */
+    margin: calc(var(--header-to-title) - var(--page-gutter)) 0px var(--title-gap) 0px;
+    padding: 0;
     width: 100%;
     max-width: var(--container-max-width);
     min-width: 0;
     display: flex;
-    flex-direction: row; 
-    justify-content: space-evenly;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: center;   
 }
 
@@ -73,7 +65,9 @@ body main {
     display: flex;
     flex-direction: column; 
     justify-content: center;
-    align-items: center;   
+    /* the title starts on the column edge the cards and the header use,
+       instead of sitting centred inside the padded box */
+    align-items: flex-start;   
 }
 
 .page-top .text h1{

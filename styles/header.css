@@ -337,11 +337,9 @@ header {
   stroke-linejoin: round;
 }
 
+/* Width, gutter and centring come from the column in theme.css. */
 .inner-header {
-  width: 100%;
-  max-width: var(--container-max-width);
   height: 100%;
-  padding: 0px 20px;
   display: flex;
   flex-direction: row; /* Items are placed left to right. */
   justify-content: space-between;   /*  Aligns flex items along the main axis (defined by flex-direction). */
@@ -699,10 +697,6 @@ header {
 @media screen and (max-width: 700px) {
   header {
     height: 60px;
-  }
-
-  .inner-header {
-    padding: 0 16px;
   }
 
   .logo-container h1 {

@@ -46,33 +46,9 @@ body {
 }
 
 
-body main {
-    margin: 0px;   /* Space outside the border */
-    padding: 20px;  /* Space inside the border, between content and border */
-    flex: 1; /* Fills available space */
-    font-family: var(--font-default);
-    display: flex;
-    flex-direction: column; 
-    justify-content: flex-start;   
-    align-items: center; 
-    background: transparent;
-}
-
-.page-top {
-    width: 100%;
-    height: 150px;
-    max-width: var(--container-max-width);
-    min-width: 0;
-    display: flex;
-    flex-direction: row; 
-    justify-content: space-between;
-    align-items: center;   
-    margin-top: var(--page-top-margin);
-}
-
-.page-top h1 {
-    font-size: 45px;
-}
+/* The page body layout is declared in content.css and the column in
+   theme.css; the home page used to restate both here. It also restated the
+   page title band, which the home page never draws. */
 
 /* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 
@@ -82,7 +58,6 @@ body main {
 
 section {
     width: 100%;
-    max-width: var(--container-max-width);
     min-width: 0;
     margin: 20px 0px;
     box-shadow: 0 0 10px var(--shadow-color);

@@ -3,9 +3,10 @@
     Shared by Blog, Projects, Events, and Publications
 \*---------------------------------------*/
 
+/* The layout of the page body. The column it sits in — content width, gutter,
+   centring — is declared once in theme.css, together with the header and the
+   footer bars, so the three cannot drift apart. */
 body main {
-    margin: 0;
-    padding: 20px;
     flex: 1;
     font-family: var(--font-default);
     display: flex;
@@ -15,20 +16,23 @@ body main {
     background: var(--background-color);
 }
 
-/* The band holds a fixed height instead of growing with the title, so the
-   space between the title and the first card survives a title that wraps
-   onto a second line. The phone block is the one place where the band is
-   deliberately shorter. */
+/* The page title band. It is built from spacing rather than a fixed height:
+   a fixed height puts the title back in the middle of the band, and both the
+   room above the title and the gap under it then depend on how tall the
+   title happens to be. That is why the same page sat 130px under the header
+   on a laptop, 100px on an iPad and 48px on a phone. Both offsets are now one
+   variable each, so the title is pinned to the header and the first line is
+   pinned to the title at every width. */
 .page-top {
     width: 100%;
-    height: 150px;
-    max-width: var(--container-max-width);
     min-width: 0;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-top: var(--page-top-margin);
+    /* the page body already carries the gutter as block padding */
+    margin-top: calc(var(--header-to-title) - var(--page-gutter));
+    padding-block: 0 var(--title-gap);
     box-sizing: border-box;
 }
 
@@ -39,7 +43,6 @@ body main {
 
 #content-list {
     width: 100%;
-    max-width: var(--container-max-width);
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -55,15 +58,50 @@ body main {
     align-items: stretch;
 }
 
-.year-group {
-    position: relative;
-    margin: 10px 0;
+/* The timeline switch ---------------------------------------------------------
+   The rail, the knob and the year labels are one unit. The rail is drawn from
+   the knob and the knob sits against the label, so they are shown together or
+   not at all. Two ways to turn the unit off, both landing on the same three
+   values:
+
+     class="timeline-off" on <body>   for one page, by hand
+     a window narrower than 700px     for every page, automatically
+
+   With the unit off the cards take the page column itself. Their left edge
+   lands on the line the page title and the logo start on, their right edge on
+   the line the header and footer bars end on, and the first card begins
+   exactly the title gap under the title and nothing more, which is the same
+   distance the first line of the about page keeps. */
+.timeline-off {
+    --timeline-display: none;
+    --timeline-card-inset: 0px;
+    --timeline-group-gap: 0px;
+    --timeline-year-boundary: 20px;
 }
 
-/* Rail: centered on the knob's center and drawn behind it, so the line
-   appears to emerge from the knob rather than sit beside it. */
+.timeline-off .year-entries > :first-child {
+    margin-top: 0;
+}
+
+.year-group {
+    position: relative;
+    margin: var(--timeline-group-gap, 10px) 0;
+}
+
+/* Every year's first card loses its top margin when the unit is off, so a
+   boundary between two years would close up to half the spacing that two
+   cards in the same year keep. The boundary carries that half back, which
+   leaves one rhythm of 40px between cards whether they share a year or not. */
+.year-group + .year-group {
+    margin-top: calc(var(--timeline-group-gap, 10px) + var(--timeline-year-boundary, 0px));
+}
+
+/* Rail: hangs inside the content edge, immediately left of the year label,
+   and is drawn behind the knob so the line appears to emerge from it rather
+   than sit beside it. */
 .year-group::before {
     content: "";
+    display: var(--timeline-display, block);
     position: absolute;
     left: 4px;
     top: 24px;
@@ -73,11 +111,13 @@ body main {
     background: var(--border-color);
 }
 
-/* Knob: its left edge lines up with the page title's left edge; the rail
-   passes through its center. Filled fill with no contrasting ring so the
+/* Knob: sits on the content edge, its left side flush with the edge the page
+   title, the logo and the footer text all begin on. The rail drops from its
+   center, 4px inside that edge. Filled with no contrasting ring so the
    connection stays continuous. */
 .year-group::after {
     content: "";
+    display: var(--timeline-display, block);
     position: absolute;
     left: 0;
     top: 24px;
@@ -95,6 +135,7 @@ body main {
 }
 
 .year-heading {
+    display: var(--timeline-display, block);
     font-family: var(--font-heading);
     font-size: 16px;
     font-weight: 400;
@@ -121,10 +162,14 @@ body main {
 .year-entries {
     display: flex;
     flex-direction: column;
-    padding-left: 28px;
+    padding-left: var(--timeline-card-inset, 28px);
 }
 
+/* The card's border belongs inside the column: without this the two 1px
+   borders are added to the width and the card ends just past the right
+   edge of the header and the footer. */
 .publication {
+    box-sizing: border-box;
     width: 100%;
     min-width: 0;
     display: flex;
@@ -285,23 +330,20 @@ body main {
         margin: 0 20px 20px;
         align-self: flex-start;
     }
-    /* The band keeps its height and the title keeps its left edge: below
+    /* The band keeps the title's left edge and the gap under it: below
        1000px a page used to centre the title and drop the band, which left
-       the title floating over cards aligned to a different edge. */
+       the title floating over cards aligned to a different edge. Only the
+       space above the title is adapted here. */
     .page-top {
         flex-direction: column;
         align-items: flex-start;
-        height: 150px;
-        padding: 20px 0;
     }
 }
 
-/* Phones: the page titles are set for desktop widths and wrap over two lines */
+/* Phones: the page titles are set for desktop widths and wrap over two lines.
+   Neither offset changes here, so the title sits the same distance under the
+   header as it does on a laptop. */
 @media screen and (max-width: 700px) {
-    .page-top {
-        height: 110px;
-        padding: 0;
-    }
     .page-top h1 {
         font-size: 30px;
         line-height: 1.25;
@@ -333,20 +375,17 @@ body main {
     #doi-link {
         font-size: 13px;
     }
-    /* Phones drop the timeline treatment entirely: no rail, no knob, no
-       year label, no indent — the cards return to the original flat stack.
-       The group's vertical margin is removed too, so cards across a year
-       boundary keep the same spacing as cards in the same year. */
-    .year-group {
-        margin: 0;
+    /* A phone window is the switch on its own: below 700px the unit is off,
+       so the cards take the column and the first one sits the title gap
+       under the title, exactly as on a laptop with the unit off. */
+    :root {
+        --timeline-display: none;
+        --timeline-card-inset: 0px;
+        --timeline-group-gap: 0px;
+        --timeline-year-boundary: 20px;
     }
-    .year-group::before,
-    .year-group::after,
-    .year-heading {
-        display: none;
-    }
-    .year-entries {
-        padding-left: 0;
+    .year-entries > :first-child {
+        margin-top: 0;
     }
 }
 
