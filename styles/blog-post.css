@@ -758,7 +758,9 @@ body {
 @media (max-width: 1024px) {
     .blog-post-wrapper {
         flex-direction: column;
-        padding: 40px 0;
+        /* the tablet block used to drop the top padding to 40px, which put
+           the title 60px under the header; the offset holds here too */
+        padding: calc(var(--header-to-title) - var(--page-gutter)) 0 40px;
     }
     /* The sidebar does not fit beside the article below this width */
     .toc-container {
