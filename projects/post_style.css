@@ -41,13 +41,13 @@ body {
     /* this page keeps its own title block but not its own spacing: the
        title sits the shared distance under the header, as on every page */
     margin: calc(var(--header-to-title) - var(--page-gutter)) 0px 20px 0px;
-    padding: 10px 30px;
+    padding: 0;
     width: 100%;
     max-width: var(--container-max-width);
     min-width: 0;
     display: flex;
-    flex-direction: row; 
-    justify-content: space-evenly;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: center;   
 }
 
@@ -65,7 +65,9 @@ body {
     display: flex;
     flex-direction: column; 
     justify-content: center;
-    align-items: center;   
+    /* the title starts on the column edge the cards and the header use,
+       instead of sitting centred inside the padded box */
+    align-items: flex-start;   
 }
 
 .page-top .text h1{
