@@ -15,9 +15,10 @@ body main {
     background: var(--background-color);
 }
 
-/* The title sits in a band of fixed height on every screen size, so the
-   space under the title before the first card is the same everywhere rather
-   than disappearing once the title stops fitting on one line. */
+/* The band holds a fixed height instead of growing with the title, so the
+   space between the title and the first card survives a title that wraps
+   onto a second line. The phone block is the one place where the band is
+   deliberately shorter. */
 .page-top {
     width: 100%;
     height: 150px;
