@@ -80,7 +80,15 @@
 
     /* Layout Parameters (Control everything from here) */
     --container-max-width: 1100px;
+    --page-gutter: 20px;
     --page-top-margin: 60px;
+    /* Distance from the header bar down to the page title, and the one gap
+       between that title and the first line of the page. Both are single
+       values on purpose: they must read the same on a laptop and on a phone.
+       The title offset is measured from the header itself, so the page body's
+       own padding is subtracted from it where it is applied. */
+    --header-to-title: 80px;
+    --title-gap: 40px;
 }
 
 /* Light Theme Variables */
@@ -117,9 +125,38 @@ body {
     transition: background-color var(--transition-medium), color var(--transition-medium);
 }
 
-/* Phones: 60px of breathing room costs a third of the first screen */
+/* The page column -------------------------------------------------------------
+   One column for the whole site. The page content, the bar inside the header
+   and the bar inside the footer all use the same content width and the same
+   gutter, so the logo, the page title, the first line of content and the
+   footer text begin on one vertical line, and all of them end on one vertical
+   line on the right. Pages load different stylesheets and not all of them
+   reset box-sizing, so it is stated here rather than inherited: the gutter is
+   inside the width, which is why the max-width carries both gutters. */
+body main,
+header .inner-header,
+footer .inner-footer {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(var(--container-max-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+}
+
+/* The page body carries the block gutter as well, so its first element clears
+   the header and its last one clears the footer. The header and the footer
+   bars keep their own vertical padding, which is what gives them their
+   height. */
+body main {
+    padding-block: var(--page-gutter);
+}
+
+/* Phones: 60px of breathing room costs a third of the first screen. The
+   gutter narrows with it so the header, the page content and the footer
+   keep one left edge on a narrow window. */
 @media screen and (max-width: 700px) {
     :root {
+        --page-gutter: 16px;
         --page-top-margin: 24px;
     }
 }

@@ -7,10 +7,12 @@ body {
     padding: 0;
 }
 
+/* The article and its Contents box sit inside the page column declared in
+   theme.css, so this wrapper only lays them out: it adds no width of its own
+   and no side padding, or the article would start inside the page title's
+   edge instead of on it. */
 .blog-post-wrapper {
-    max-width: var(--container-max-width) ;
-    margin: 0 auto;
-    padding: var(--page-top-margin) 20px 10px 20px;
+    padding: var(--page-top-margin) 0 10px;
     display: flex;
     flex-direction: row;
     gap: 40px;
@@ -752,7 +754,7 @@ body {
 @media (max-width: 1024px) {
     .blog-post-wrapper {
         flex-direction: column;
-        padding: 40px 20px;
+        padding: 40px 0;
     }
     /* The sidebar does not fit beside the article below this width */
     .toc-container {

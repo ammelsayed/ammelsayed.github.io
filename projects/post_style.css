@@ -31,18 +31,8 @@ body {
     /* align-items: stretch;  */
 }
 
-body main {
-    margin: 0px;   /* Space outside the border */
-    padding: 20px;  /* Space inside the border, between content and border */
-    flex: 1; /* Fills available space */
-    font-family: var(--font-default);
-    display: flex;
-    flex-direction: column; 
-    justify-content: flex-start;   
-    align-items: center; 
-    background-color: var(--background-color);
-    color: var(--text-color);
-}
+/* The page body layout and the column it sits in are declared in theme.css,
+   so this page starts on the same edge as the header and the footer. */
 
 /* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 /* Defining the title of any page */
