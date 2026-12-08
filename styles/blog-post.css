@@ -23,6 +23,15 @@ body {
     position: relative;
 }
 
+/* A page that already draws a title block above the article has supplied the
+   offset under the header. The wrapper only needs its own top padding when it
+   is the first thing under the header, as it is on a post page. Without this
+   the about page stacks the title gap and the wrapper's offset, and its text
+   starts 100px under the title instead of 40px. */
+.page-top + .blog-post-wrapper {
+    padding-top: 0;
+}
+
 /* One loading state for the article ---------------------------------------------
    The shell used to print "Loading..." where the title goes, "Loading content..."
    where the body goes, and an empty SHARE row underneath: three half-born parts
