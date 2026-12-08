@@ -12,7 +12,11 @@ body {
    and no side padding, or the article would start inside the page title's
    edge instead of on it. */
 .blog-post-wrapper {
-    padding: var(--page-top-margin) 0 10px;
+    /* The article title takes the same offset under the header as every page
+       title. It is measured from the header, so the body's own padding is
+       subtracted; on a phone the old value put the title 40px down instead
+       of 80px. */
+    padding: calc(var(--header-to-title) - var(--page-gutter)) 0 10px;
     display: flex;
     flex-direction: row;
     gap: 40px;
