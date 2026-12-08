@@ -15,6 +15,9 @@ body main {
     background: var(--background-color);
 }
 
+/* The title sits in a band of fixed height on every screen size, so the
+   space under the title before the first card is the same everywhere rather
+   than disappearing once the title stops fitting on one line. */
 .page-top {
     width: 100%;
     height: 150px;
@@ -25,6 +28,7 @@ body main {
     justify-content: space-between;
     align-items: center;
     margin-top: var(--page-top-margin);
+    box-sizing: border-box;
 }
 
 .page-top h1 {
@@ -280,18 +284,22 @@ body main {
         margin: 0 20px 20px;
         align-self: flex-start;
     }
+    /* The band keeps its height and the title keeps its left edge: below
+       1000px a page used to centre the title and drop the band, which left
+       the title floating over cards aligned to a different edge. */
     .page-top {
         flex-direction: column;
-        height: auto;
+        align-items: flex-start;
+        height: 150px;
         padding: 20px 0;
-        text-align: center;
     }
 }
 
 /* Phones: the page titles are set for desktop widths and wrap over two lines */
 @media screen and (max-width: 700px) {
     .page-top {
-        padding: 8px 0 0;
+        height: 110px;
+        padding: 0;
     }
     .page-top h1 {
         font-size: 30px;
